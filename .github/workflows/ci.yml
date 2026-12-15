@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.8", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: python -m py_compile server.py
+      - run: python tests/demo_smoke.py
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Syntax-check inline script
+        run: |
+          node -e "const s=require('fs').readFileSync('static/index.html','utf8');const m=[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n');new Function(m);console.log('ok')"

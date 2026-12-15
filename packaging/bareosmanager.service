@@ -1,0 +1,34 @@
+[Unit]
+Description=BareosManager - yet another Bareos WebUI (experimental)
+After=network-online.target bareos-dir.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bareosgui
+Group=bareos
+SupplementaryGroups=tape
+EnvironmentFile=/etc/bareosmanager.env
+ExecStart=/usr/bin/python3 /opt/bareosmanager/server.py --host ${LISTEN_HOST} --port ${LISTEN_PORT} \
+  --bconsole "bconsole -c /etc/bareos/bconsole.conf" --config-dir /etc/bareos/bareos-dir.d \
+  --audit-file /var/lib/bareosmanager/audit.log $EXTRA_ARGS
+Restart=on-failure
+RestartSec=5
+UMask=0027
+StateDirectory=bareosmanager
+
+# hardening: code is read-only, only the Bareos director config directory is writable
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/etc/bareos/bareos-dir.d -/etc/bareos/bareos-sd.d
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=false   # tape library wizard must see /dev/sg* and /dev/nst*; access is still limited by file permissions (group tape)
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

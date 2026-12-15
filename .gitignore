@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.tar.gz
+*.zip
+.env
+*.env
+!packaging/bareosmanager.env.example
+*.bak*
+node_modules/
