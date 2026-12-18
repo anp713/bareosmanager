@@ -20,7 +20,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "1.6.6"
+VERSION = "1.6.7"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -587,13 +587,20 @@ def parse_sched_jobs(text):
             continue
         if low.startswith("schedule") and "jobs" in low and "trigger" in low:
             continue
-        if line[:1].isspace():
-            if cur is not None:
-                res[cur].extend(line.split())
-        else:
-            toks = line.split()
+        toks = line.split()
+        if not line[:1].isspace():
             cur = toks[0]
-            res.setdefault(cur, []).extend(toks[1:])
+            res.setdefault(cur, [])
+            toks = toks[1:]
+        if cur is None:
+            continue
+        # a "(disabled)" marker belongs to the job before it: drop that job
+        for t in toks:
+            if t.strip("()").lower() == "disabled":
+                if res[cur] and not line[:1].isspace() or res[cur]:
+                    res[cur].pop() if res[cur] else None
+            else:
+                res[cur].append(t)
     return res
 
 

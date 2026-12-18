@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.7
+- Scheduler: the `(disabled)` marker that Bareos prints behind a job is no longer shown as a job name; the disabled job is dropped.
+
 ## 1.6.6
 - Scheduler: jobs with `Enabled = no` (and schedules with `Enabled = no`) are no longer listed.
 
