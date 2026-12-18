@@ -217,7 +217,7 @@ const COLN={bareos:{},nmc:{'monitoring.name':'Workflow','recover.name':'Workflow
 const colLbl=c=>COLN[ui][view+'.'+c[0]]||COLN[ui][c[0]]||c[1];
 
 const COLS={
- monitoring:[['jobid','ID'],['name','Job'],['client','Client'],['level','Level',v=>LV[v]||v],['jobstatus','Status',(v,r)=>'<span title="'+qa(r.livestatus||'')+'">'+stH(v)+'</span>'+(r.dirnote?' <span style="color:#b26a00;font-size:11px" title="The storage daemon reports this job as running">(SD: '+esc(r.dirnote)+')</span>':'')],['_p','Progress',(v,r)=>prog(r)],['starttime','Start'],['_el','Elapsed',(v,r)=>elapsed(r)],['jobbytes','Saved',fmtB],['_r','Throughput',(v,r)=>rate(r)],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE')],['pool','Pool']],
+ monitoring:[['jobid','ID'],['name','Job'],['client','Client'],['level','Level',v=>LV[v]||v],['jobstatus','Status',(v,r)=>'<span title="'+qa(r.livestatus||'')+'">'+stH(v)+'</span>'+(r.dirnote?' <span style="color:#b26a00;font-size:11px" title="The storage daemon reports this job as running">(SD: '+esc(r.dirnote)+')</span>':'')],['_p','Progress',(v,r)=>prog(r)],['starttime','Start'],['_el','Elapsed',(v,r)=>elapsed(r)],['jobbytes','Saved',fmtB],['_r','Throughput (now)',(v,r)=>rate(r)],['_ra','Average throughput',(v,r)=>rateAvg(r)],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE')],['pool','Pool']],
  recover:[['jobid','ID'],['name','Job'],['type','Type',v=>JTYPE[v]||v||'Backup'],['client','Client'],['level','Level',v=>LV[v]||v],['jobstatus','Status',stH],['starttime','Start'],['endtime','End'],['_d','Duration',(v,r)=>durTxt(r)],['jobbytes','Size',fmtB],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE')],['joberrors','Errors']],
  clients:[['clientid','ID'],['name','Client'],['uname','Platform'],['enabled','State',v=>v?'<span class="st ok"><i class="dot"></i>Enabled</span>':'<span class="st gray"><i class="dot"></i>Disabled</span>'],['fileretention','File retention',v=>Math.round(v/86400)+' d'],['jobretention','Job retention',v=>Math.round(v/86400)+' d']],
  storages:[['name','Storage'],['address','Address'],['device','Device'],['mediatype','Media type'],['state','State',v=>`<span class="st ${v=='Writing'?'run':'ok'}"><i class="dot"></i>${v||'-'}</span>`],['volumes','Volumes',(v,r)=>v==null?'':v+(r.vols_full?` <span class="chip">${r.vols_full} full</span>`:'')],['stored','Stored',fmtB],['running','Running',(v,r)=>v===''||v==null?'':v+(r.maxjobs?' / '+r.maxjobs:'')],['autochanger','Changer',v=>v?yn(/^(yes|true|1)$/i.test(v)):''],['version','Version']],
@@ -249,7 +249,7 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 const T0=s=>new Date(s.replace(' ','T'));
 function metrics(j){
  const st=T0(j.starttime),en=j.endtime?T0(j.endtime):new Date();
- const el=Math.max(0,(en-st)/1000),rate=+j.jobrate>0?+j.jobrate:(el>5?j.jobbytes/el:0),m={el,rate};
+ const el=Math.max(0,(en-st)/1000),rate=+j.jobrate>0?+j.jobrate:(el>5?j.jobbytes/el:0),avg=+j.jobrate_avg>0?+j.jobrate_avg:(el>5?j.jobbytes/el:0),m={el,rate,avg};
  if(j.jobstatus=='R'){
   const prev=(cache.jobs||[]).filter(x=>x.name==j.name&&x.level==j.level&&'TW'.includes(x.jobstatus)&&x.jobbytes>0);
   if(prev.length){m.est=prev.reduce((a,x)=>a+x.jobbytes,0)/prev.length;m.pct=Math.min(99,Math.round(j.jobbytes/m.est*100));
@@ -257,6 +257,7 @@ function metrics(j){
  }
  return m}
 const rate=r=>{const m=r.jobstatus=='R'&&metrics(r);return m&&m.rate?fmtB(m.rate)+'/s':''};
+const rateAvg=r=>{const m=r.jobstatus=='R'&&metrics(r);return m&&m.avg?fmtB(m.avg)+'/s':''};
 function queueInfo(r){
  const t=r.schedtime||r.starttime,d=t&&!String(t).startsWith('0000')?T0(t):null;
  const secs=d&&!isNaN(d)?Math.max(0,(Date.now()-d)/1000):null;
@@ -385,7 +386,7 @@ function detail(){
   $('#dbody').innerHTML=`<dl><dt>Job</dt><dd>${sel.name} (#${sel.jobid})</dd><dt>Client</dt><dd>${sel.client}</dd><dt>Status</dt><dd>${stH(sel.jobstatus)}</dd>
   <dt>Level</dt><dd>${LV[sel.level]||sel.level}</dd><dt>Started</dt><dd>${sel.starttime}</dd>
   <dt>${run?'Elapsed':'Duration'}</dt><dd>${m.el?fmtDur(m.el):'-'}</dd><dt>Data</dt><dd>${fmtB(sel.jobbytes)} / ${sel.jobfiles} files</dd>
-  <dt>Throughput</dt><dd>${m.rate?fmtB(m.rate)+'/s':'-'}</dd>
+  <dt>Throughput</dt><dd>${m.rate?fmtB(m.rate)+'/s':'-'}${run&&m.avg?' now &middot; '+fmtB(m.avg)+'/s average':''}</dd>
   ${run?`<dt>Progress</dt><dd>${m.pct!=null?`<span class="bar"><i style="width:${m.pct}%"></i></span> ${m.pct}% of ~${fmtB(m.est)} (estimated from previous runs)`:'no history to estimate'}</dd><dt>Estimated finish</dt><dd>${m.eta?m.eta.toLocaleTimeString()+' (in '+fmtDur(m.left)+')':'-'}</dd>`:''}
   <dt>Errors</dt><dd>${sel.joberrors}</dd></dl>`;return}
  if(T[dtab]=='General'&&['storages','pools','volumes','archivepools'].includes(view)){infoDetail();return}
@@ -1725,6 +1726,7 @@ const fdt=s=>{if(!s)return'';const d=T0(s);return `${pad(d.getDate())}.${pad(d.g
 const fdur=sec=>{sec=Math.round(sec);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);return (d?d+' days ':'')+`${pad(h)}:${pad(m)}:${pad(sec%60)}`};
 const fsz=n=>{n=+n||0;const u=['B','KB','MB','GB','TB','PB'];let i=0;while(n>=1024&&i<5){n/=1024;i++}return (n>=100||!i?Math.round(n):n.toFixed(1))+' '+u[i]};
 const dur=j=>Math.max(0,((j.endtime?T0(j.endtime):new Date())-T0(j.starttime))/1000);
+const rateAvgTxt=j=>{if(j.jobstatus!='R')return '';if(+j.jobrate_avg>0)return fsz(j.jobrate_avg)+'/s';const d=dur(j);return d>5&&+j.jobbytes?fsz(j.jobbytes/d)+'/s':''};
 const rateTxt=j=>{if(j.jobstatus=='R'&&+j.jobrate>0)return fsz(j.jobrate)+'/s';const d=dur(j);return d>5&&+j.jobbytes?fsz(j.jobbytes/d)+'/s':''};
 const sico=c=>c=='R'?'<i class="ni run" title="In progress">&#9679;</i>':'TW'.includes(c)?'<i class="ni ok" title="Succeeded">&#10003;</i>':'Efe'.includes(c)?'<i class="ni bad" title="Failed">&times;</i>':'<i class="ni q" title="Queued">&#8226;</i>';
 const pane=(id,title,body,tabs)=>`<div class="npane" id="${id}"><div class="nphead"><b>${title}</b><span class="nctl">&#9633;&#9707;&#10005;</span></div><div class="nbody">${body}</div>${tabs?`<div class="nptabs">${tabs}</div>`:''}</div>`;
@@ -1753,7 +1755,7 @@ function actTable(){
 function sesTable(rows){
  const mxd=Math.max(1,...rows.map(dur)),mxs=Math.max(1,...rows.map(j=>+j.jobbytes||0));
  return ntable('ses',[['client','Client Name',v=>`<i class="cli"></i>${esc(v)}`],['name','Save Set'],['type','Policy',v=>v=='R'?'Recover':'Backups'],['pool','Group'],['level','Level',v=>LVN[v]||v],['starttime','Start Time',v=>fdt(v)],
-  ['_d','Duration',(v,r)=>`<span class="nr">${fdur(dur(r))}</span><span class="nbar"><i style="width:${dur(r)/mxd*100}%"></i></span>`,'r'],['storage','Device'],['_r','Throughput',(v,r)=>rateTxt(r),'r'],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE'),'r'],
+  ['_d','Duration',(v,r)=>`<span class="nr">${fdur(dur(r))}</span><span class="nbar"><i style="width:${dur(r)/mxd*100}%"></i></span>`,'r'],['storage','Device'],['_r','Throughput',(v,r)=>rateTxt(r),'r'],['_ra','Avg. throughput',(v,r)=>rateAvgTxt(r),'r'],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE'),'r'],
   ['jobbytes','Saved',(v,r)=>`<span class="nr">${fsz(v)}</span><span class="nbar"><i style="width:${(+v||0)/mxs*100}%"></i></span>`,'r']],rows)}
 
 function devTable(){

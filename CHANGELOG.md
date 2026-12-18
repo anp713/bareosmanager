@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.3
+- Running jobs: new column "Average throughput" next to the current rate (storage daemon AveBytes/sec, or bytes / elapsed time); also in the job details and the NMC view.
+
 ## 1.6.2
 - Job log tab: running jobs show the newest line first (click the order link to switch; the choice is remembered).
 
