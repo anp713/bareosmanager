@@ -31,7 +31,7 @@ try:
     check("viewer: /api/archive", call("/api/archive", T["viewer"])[0] == 200)
     check("viewer cannot scan tapes", call("/api/tapescan", T["viewer"])[0] == 403)
     s, sc = call("/api/tapescan", T["admin"])
-    check("admin tape scan (demo)", s == 200 and sc["changers"] and sc["drives"])
+    check("admin tape scan (demo)", s == 200 and sc["changers"] and sc["drives"] and sc["fc"] and len(sc["changers"][0]["paths"]) == 2)
     check("viewer cannot read audit log", call("/api/audit", T["viewer"])[0] == 403)
     check("admin reads audit log", call("/api/audit", T["admin"])[0] == 200)
 finally:
