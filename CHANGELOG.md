@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.0
+- Job History: filter bar with Job, Client, Type, Level and Period (24 h / 7 / 30 / 90 days); combines with the status cards and the top-right text box; "Clear filter" button and a count of shown jobs.
+
 ## 1.6.7
 - Scheduler: the `(disabled)` marker that Bareos prints behind a job is no longer shown as a job name; the disabled job is dropped.
 

@@ -241,8 +241,10 @@ let recF='all';
 function recSummary(jobs){
  const fin=jobs.filter(j=>!active(j.jobstatus)),n=k=>fin.filter(j=>rcls(j.jobstatus)==k).length;
  const cards=[['all','All jobs',fin.length,''],['ok','Successful',n('ok'),'ok'],['warn','With warnings',n('warn'),'warn'],['fail','Failed',n('fail'),'err'],['cancel','Canceled',n('cancel'),''],['other','Other',n('other'),'']].filter(c=>c[0]!='other'||c[2]);
- $('#summary').innerHTML=cards.map(([k,l,c,cl])=>`<div class="card ${cl} ${recF==k?'act':''}" data-rf="${k}" style="cursor:pointer"><div class="n">${c}</div>${l}</div>`).join('');
- document.querySelectorAll('#summary [data-rf]').forEach(e=>e.onclick=()=>{recF=e.dataset.rf;recSummary(cache.jobs||[]);render()})}
+ const HD=[['','any time'],['1','last 24 h'],['7','last 7 days'],['30','last 30 days'],['90','last 90 days']];
+ const bar=`<div class="dnote fbar" style="flex-basis:100%"><b>Filter</b> ${rfSel('hist','job','Job ',uniq(fin.map(j=>j.name)))}${rfSel('hist','client','Client ',uniq(fin.map(j=>j.client)))}${rfSel('hist','type','Type ',uniq(fin.map(j=>j.type||'B')).map(t=>[t,JTYPE[t]||t]))}${rfSel('hist','level','Level ',uniq(fin.map(j=>j.level)).map(l=>[l,LV[l]||l]))}<label>Period <select data-rf="hist.days" class="${RF.hist.days?'fc':''}">${HD.map(x=>`<option value="${x[0]}" ${RF.hist.days==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>${rfActive('hist')?'<button data-rfclear="hist">Clear filter</button>':''}<span id="hCount"></span></div>`;
+ $('#summary').innerHTML=cards.map(([k,l,c,cl])=>`<div class="card ${cl} ${recF==k?'act':''}" data-rf="${k}" style="cursor:pointer"><div class="n">${c}</div>${l}</div>`).join('')+bar;
+ document.querySelectorAll('#summary .card[data-rf]').forEach(e=>e.onclick=()=>{recF=e.dataset.rf;recSummary(cache.jobs||[]);render()})}
 const srcOf=v=>v=='deps'?'config/all':(v=='report'||v=='paths')?'jobs':v.startsWith('cfg_')?'config/'+v.slice(4):(SRC[v]||v);
 const SRC={monitoring:'jobs',recover:'jobs',reports:'jobs',alerts:'jobs'};
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -317,7 +319,8 @@ function reports(jobs){
 function render(){
  const cols=COLS[view.startsWith('cfg_')?'cfg':view];let rows=(cache[srcOf(view)]||[]).slice();
  if(view=='monitoring')rows=rows.filter(j=>active(j.jobstatus)||'Efe'.includes(j.jobstatus)&&Date.now()-new Date(j.starttime.replace(' ','T'))<864e5);
- if(view=='recover')rows=rows.filter(j=>!active(j.jobstatus)&&(recF=='all'||rcls(j.jobstatus)==recF));
+ if(view=='recover'){const h=RF.hist;rows=rows.filter(j=>!active(j.jobstatus)&&(recF=='all'||rcls(j.jobstatus)==recF)&&(!h.job||j.name==h.job)&&(!h.client||j.client==h.client)&&(!h.type||(j.type||'B')==h.type)&&(!h.level||j.level==h.level)&&(!h.days||Date.now()-T0(j.starttime)<h.days*864e5));
+  const hc=$('#hCount');if(hc)hc.textContent=rows.length+' jobs shown'}
  if(view=='alerts')rows=rows.filter(j=>Date.now()-T0(j.starttime)<7*864e5&&('EfeW'.includes(j.jobstatus)||j.joberrors>0));
  const f=$('#filter').value.toLowerCase();if(f)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(f));
  if(sortK)rows.sort((a,b)=>(a[sortK]>b[sortK]?1:-1)*sortD);else if(rows[0]&&rows[0].jobid)rows.sort((a,b)=>b.jobid-a.jobid);else if(view=='scheduled')rows.sort((a,b)=>a.date>b.date?1:-1);
@@ -488,8 +491,8 @@ function fsOpts(blk){            // options of one Include block: short text + p
  const a=[];if(kv.compression)a.push(kv.compression);if(kv.signature)a.push(kv.signature);if(yes_(kv.onefs))a.push('one fs');if(kv.onefs&&!yes_(kv.onefs))a.push('crosses mounts');
  if(yes_(kv.sparse))a.push('sparse');if(yes_(kv.aclsupport))a.push('ACL');if(yes_(kv.xattrsupport))a.push('xattr');if(yes_(kv.hardlinks))a.push('hardlinks');if(yes_(kv.mtimeonly))a.push('mtime only');if(kv.verify)a.push('verify');
  return {opt:a.join(', '),pat}}
-const RF={report:{res:'',client:'',fs:'',level:'',pool:''},paths:{kind:'',fs:'',client:'',job:'',res:'',pool:''}};
-try{['report','paths'].forEach(k=>Object.assign(RF[k],JSON.parse(localStorage.getItem('rf_'+k)||'{}')))}catch(e){}
+const RF={report:{res:'',client:'',fs:'',level:'',pool:''},paths:{kind:'',fs:'',client:'',job:'',res:'',pool:''},hist:{job:'',client:'',level:'',type:'',days:''}};
+try{['report','paths','hist'].forEach(k=>Object.assign(RF[k],JSON.parse(localStorage.getItem('rf_'+k)||'{}')))}catch(e){}
 const rfSave=k=>{try{localStorage.setItem('rf_'+k,JSON.stringify(RF[k]))}catch(e){}};
 const RES_OPTS=[['problems','Problems only'],['failstale','Failed or no recent success'],['fail','Failed'],['stale','No recent success'],['warn','Warning / canceled'],['never','Never run'],['run','Running'],['ok','Success'],['off','Disabled']];
 const RES_PROBLEM=['fail','stale','never','warn'];
@@ -498,12 +501,13 @@ function rfSel(k,f,label,opts){        // opts: array of strings or [value,label
  const o=opts.map(x=>Array.isArray(x)?x:[x,x]);if(RF[k][f]&&!o.some(x=>x[0]==RF[k][f]))o.push([RF[k][f],RF[k][f]]);
  o.sort((a,b)=>f=='res'?0:String(a[1]).localeCompare(String(b[1]),undefined,{numeric:true}));
  return `<label>${label}<select data-rf="${k}.${f}" class="${RF[k][f]?'fc':''}"><option value="">all</option>${o.map(x=>`<option value="${qa(x[0])}" ${RF[k][f]==x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label>`}
+const rfGo=k=>k=='report'?reportRender():k=='hist'?(recSummary(cache.jobs||[]),render()):pathsRender();
 const rfActive=k=>Object.values(RF[k]).some(Boolean)||!!($('#filter').value||'').trim();
 const uniq=a=>[...new Set(a.filter(Boolean))];
 (function(){const sm=document.getElementById('summary');
- sm.addEventListener('change',e=>{const s=e.target.closest('select[data-rf]');if(!s)return;const [k,f]=s.dataset.rf.split('.');RF[k][f]=s.value;rfSave(k);k=='report'?reportRender():pathsRender()});
- sm.addEventListener('click',e=>{const c=e.target.closest('[data-rfset]');if(c){const [k,f,v]=c.dataset.rfset.split('|');RF[k][f]=RF[k][f]==v?'':v;rfSave(k);k=='report'?reportRender():pathsRender();return}
-  const b=e.target.closest('[data-rfclear]');if(b){const k=b.dataset.rfclear;Object.keys(RF[k]).forEach(f=>RF[k][f]='');rfSave(k);$('#filter').value='';k=='report'?reportRender():pathsRender()}})})();
+ sm.addEventListener('change',e=>{const s=e.target.closest('select[data-rf]');if(!s)return;const [k,f]=s.dataset.rf.split('.');RF[k][f]=s.value;rfSave(k);rfGo(k)});
+ sm.addEventListener('click',e=>{const c=e.target.closest('[data-rfset]');if(c){const [k,f,v]=c.dataset.rfset.split('|');RF[k][f]=RF[k][f]==v?'':v;rfSave(k);rfGo(k);return}
+  const b=e.target.closest('[data-rfclear]');if(b){const k=b.dataset.rfclear;Object.keys(RF[k]).forEach(f=>RF[k][f]='');rfSave(k);$('#filter').value='';rfGo(k)}})})();
 const cfgVal=(text,k)=>{const m=String(text||'').match(new RegExp('^\\s*'+k+'\\s*=\\s*"?([^"\\n]*?)"?\\s*$','im'));return m?m[1]:''};
 const parseSize=s=>{const m=String(s||'').replace(/,/g,'').match(/^([\d.]+)\s*([kmgtp]?)/i);return m?(+m[1])*({'':1,k:2**10,m:2**20,g:2**30,t:2**40,p:2**50}[m[2].toLowerCase()]):0};
 const ago=s=>s<3600?Math.max(1,Math.round(s/60))+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.floor(s/86400)+' d ago';
