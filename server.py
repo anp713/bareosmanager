@@ -20,7 +20,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "1.5.1"
+VERSION = "1.6.0"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -2130,74 +2130,176 @@ def mtx_parse(text):
     return r
 
 
+PCI_RE = re.compile(r"^[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.\d$")
+
+
+def _wwn(x):
+    x = re.sub(r"^0x", "", (x or "").strip().lower())
+    return ":".join(x[i:i + 2] for i in range(0, len(x), 2)) if re.fullmatch(r"[0-9a-f]{16}", x) else x
+
+
+def _fc_info():
+    """Fibre Channel HBA ports and the remote ports (targets) each of them sees."""
+    base, rp_base = "/sys/class/fc_host", "/sys/class/fc_remote_ports"
+    try:
+        names = sorted(os.listdir(base), key=lambda x: int(re.sub(r"\D", "", x) or 0))
+    except OSError:
+        return []
+    try:
+        rps = sorted(os.listdir(rp_base))
+    except OSError:
+        rps = []
+    out = []
+    for h in names:
+        d = os.path.join(base, h)
+        num = int(re.sub(r"\D", "", h) or 0)
+        pci = ""
+        for part in os.path.realpath(d).split(os.sep):
+            if PCI_RE.match(part):
+                pci = part
+        item = {"host": h, "num": num, "pci": pci, "card": pci[:-2] if pci else "", "wwpn": _wwn(_rd(d + "/port_name")), "wwnn": _wwn(_rd(d + "/node_name")),
+                "state": _rd(d + "/port_state"), "speed": _rd(d + "/speed"), "type": _rd(d + "/port_type"), "rports": []}
+        for r in rps:
+            m = re.match(r"^rport-(\d+):(\d+)-(\d+)$", r)
+            if m and int(m.group(1)) == num:
+                rd = os.path.join(rp_base, r)
+                item["rports"].append({"wwpn": _wwn(_rd(rd + "/port_name")), "wwnn": _wwn(_rd(rd + "/node_name")), "id": _rd(rd + "/port_id"), "roles": _rd(rd + "/roles"),
+                                       "state": _rd(rd + "/port_state"), "target": _rd(rd + "/scsi_target_id"), "channel": int(m.group(2))})
+        out.append(item)
+    return out
+
+
+def _serial(sg, base):
+    ser = ""
+    if shutil.which("udevadm"):
+        rc, out = _run_t(["udevadm", "info", "-q", "property", "-n", "/dev/" + sg], 10)
+        m = re.search(r"^ID_SERIAL_SHORT=(.+)$", out, re.M) or re.search(r"^ID_SCSI_SERIAL=(.+)$", out, re.M)
+        if m:
+            ser = m.group(1).strip()
+    if not ser:
+        try:
+            raw = open(base + "/vpd_pg80", "rb").read()
+            ser = raw[4:4 + raw[3]].decode("ascii", "replace").strip() if len(raw) > 4 else ""
+        except OSError:
+            pass
+    return ser
+
+
+def _gkey(g):
+    return g["serial"] or g["paths"][0]["sg"]
+
+
+def _group(kind, items):
+    """One entry per physical device: the same drive or changer seen through several FC ports has several paths."""
+    groups, idx = [], {}
+    for info in items:
+        key = info["serial"] or info["sg"]
+        g = idx.get(key)
+        if not g:
+            g = idx[key] = {"kind": kind, "serial": info["serial"], "vendor": info["vendor"], "model": info["model"], "rev": info["rev"], "paths": []}
+            groups.append(g)
+        g["paths"].append(info)
+    return groups
+
+
 def tape_scan():
-    """Look for medium changers and tape drives on this host."""
+    """Look for medium changers (library partitions) and tape drives on this host, including the FC paths they are reached on."""
     if CFG["demo"]:
         return tape_demo_scan()
-    res = {"host": socket.getfqdn(), "changers": [], "drives": [], "tools": {}, "notes": [], "sd_dir": CFG.get("sd_config_dir"),
+    fc = _fc_info()
+    res = {"host": socket.getfqdn(), "fc": fc, "changers": [], "drives": [], "tools": {}, "notes": [], "sd_dir": CFG.get("sd_config_dir"),
            "sd_dir_writable": bool(CFG.get("sd_config_dir")) and os.access(CFG["sd_config_dir"], os.W_OK | os.X_OK),
            "sd_restart": bool(CFG.get("sd_restart")), "changer_cmd_exists": os.path.exists(CHANGER_CMD.split()[0]), "sd_password": bool(_sd_password()), "existing": tape_existing()}
-    for t in ("mtx", "lsscsi", "udevadm"):
+    for t in ("mtx", "mt", "lsscsi", "udevadm"):
         res["tools"][t] = bool(shutil.which(t))
     if not os.path.isdir("/sys/class/scsi_generic"):
         res["notes"].append("/sys/class/scsi_generic not found: no SCSI devices visible to this service (PrivateDevices=true in the unit hides them).")
-    byid = {}
-    for d in ("/dev/tape/by-id", "/dev/tape/by-path"):
+    byid, bypath = {}, {}
+    for d, tgt in (("/dev/tape/by-id", byid), ("/dev/tape/by-path", bypath)):
         try:
             for n in sorted(os.listdir(d)):
-                byid.setdefault(os.path.realpath(os.path.join(d, n)), []).append(os.path.join(d, n))
+                tgt.setdefault(os.path.realpath(os.path.join(d, n)), []).append(os.path.join(d, n))
         except OSError:
             pass
-    tapes = {}
+    tapes, chs = {}, {}
     try:
         for n in sorted(os.listdir("/sys/class/scsi_tape")):
             if re.match(r"^nst\d+$", n):
                 tapes[os.path.realpath("/sys/class/scsi_tape/%s/device" % n)] = n
     except OSError:
         pass
-    changers_sys = {}
     try:
         for n in sorted(os.listdir("/sys/class/scsi_changer")):
-            changers_sys[os.path.realpath("/sys/class/scsi_changer/%s/device" % n)] = n
+            chs[os.path.realpath("/sys/class/scsi_changer/%s/device" % n)] = n
     except OSError:
         pass
     try:
         sgs = sorted(os.listdir("/sys/class/scsi_generic"), key=lambda x: int(re.sub(r"\D", "", x) or 0))
     except OSError:
         sgs = []
+    cpaths, dpaths = [], []
     for sg in sgs:
         base = "/sys/class/scsi_generic/%s/device" % sg
         typ = _rd(base + "/type")
         if typ not in ("1", "8"):
             continue
         real = os.path.realpath(base)
-        info = {"sg": "/dev/" + sg, "vendor": _rd(base + "/vendor"), "model": _rd(base + "/model"), "rev": _rd(base + "/rev"), "scsi": os.path.basename(real), "serial": ""}
-        if shutil.which("udevadm"):
-            rc, out = _run_t(["udevadm", "info", "-q", "property", "-n", "/dev/" + sg], 10)
-            m = re.search(r"^ID_SERIAL_SHORT=(.+)$", out, re.M) or re.search(r"^ID_SCSI_SERIAL=(.+)$", out, re.M)
-            if m:
-                info["serial"] = m.group(1).strip()
+        info = {"sg": "/dev/" + sg, "vendor": _rd(base + "/vendor"), "model": _rd(base + "/model"), "rev": _rd(base + "/rev"), "scsi": os.path.basename(real), "serial": _serial(sg, base)}
+        m = re.match(r"^(\d+):(\d+):(\d+):(\d+)$", info["scsi"])
+        if m:
+            h, c, t, l = (int(x) for x in m.groups())
+            info["lun"] = l
+            for f in fc:
+                if f["num"] == h:
+                    info["fc_host"], info["fc_wwpn"] = f["host"], f["wwpn"]
+                    for rp in f["rports"]:
+                        if rp["target"] == str(t) and rp["channel"] == c:
+                            info["target_wwpn"] = rp["wwpn"]
         if typ == "8":
-            info["ch"] = changers_sys.get(real, "")
-            info["byid"] = byid.get(os.path.realpath("/dev/" + sg), []) + (byid.get(os.path.realpath("/dev/" + info["ch"]), []) if info["ch"] else [])
-            info["mtx"] = None
-            if shutil.which("mtx"):
-                rc, out = _run_t(["mtx", "-f", info["sg"], "status"], 90)
-                if rc == 0:
-                    info["mtx"] = mtx_parse(out)
-                else:
-                    info["mtx_error"] = out.strip()[-400:]
-            else:
-                info["mtx_error"] = "mtx is not installed (dnf install mtx)"
-            res["changers"].append(info)
+            info["ch"] = chs.get(real, "")
+            devs = [os.path.realpath(info["sg"])] + ([os.path.realpath("/dev/" + info["ch"])] if info["ch"] else [])
+            info["byid"] = [x for d in devs for x in byid.get(d, [])]
+            info["bypath"] = [x for d in devs for x in bypath.get(d, [])]
+            cpaths.append(info)
         else:
             nst = tapes.get(real)
             info["nst"] = "/dev/" + nst if nst else ""
-            info["byid"] = [p for p in byid.get(os.path.realpath(info["nst"]), []) if p.endswith("-nst")] or byid.get(os.path.realpath(info["nst"]), []) if nst else []
-            res["drives"].append(info)
+            rn = os.path.realpath(info["nst"]) if nst else ""
+            info["byid"] = [x for x in byid.get(rn, []) if x.endswith("-nst")]
+            info["bypath"] = [x for x in bypath.get(rn, []) if x.endswith("-nst")]
+            dpaths.append(info)
+    res["changers"], res["drives"] = _group("changer", cpaths), _group("drive", dpaths)
+    for c in res["changers"]:
+        c["mtx"] = None
+        for p in c["paths"]:
+            if not shutil.which("mtx"):
+                c["mtx_error"] = "mtx is not installed (dnf install mtx)"
+                break
+            rc, out = _run_t(["mtx", "-f", p["sg"], "status"], 90)
+            if rc == 0:
+                c["mtx"], c["mtx_dev"] = mtx_parse(out), p["sg"]
+                c.pop("mtx_error", None)
+                break
+            c["mtx_error"] = out.strip()[-400:]
+    tape_hints(res)
     if not res["changers"] and not res["drives"]:
         res["notes"].append("No tape drive or medium changer found on this host. Run BareosManager on the storage daemon host, and check that the service user may read /dev/sg* (group tape).")
+    if any(len(g["paths"]) > 1 for g in res["changers"] + res["drives"]):
+        res["notes"].append("Some devices are visible through more than one path (several FC ports): each is listed once with all its paths. Bareos must use exactly one path per drive.")
     return res
+
+
+def tape_hints(res):
+    """Guess which drives belong to which library partition: they are reached through the same FC target."""
+    tg = lambda g: {p.get("target_wwpn") for p in g["paths"] if p.get("target_wwpn")}
+    for c in res["changers"]:
+        if len(res["changers"]) == 1:
+            c["drive_keys"] = [_gkey(d) for d in res["drives"]]
+        else:
+            c["drive_keys"] = [_gkey(d) for d in res["drives"] if tg(c) & tg(d)]
+        c["count_ok"] = (len(c["drive_keys"]) == len(c["mtx"]["drives"])) if c.get("mtx") else None
+    for d in res["drives"]:
+        d["partitions"] = [_gkey(c) for c in res["changers"] if _gkey(d) in c["drive_keys"]]
 
 
 def _sd_dir():
@@ -2232,15 +2334,45 @@ def _sd_password():
 
 
 def tape_demo_scan():
-    slots = [{"slot": i, "ie": i > 24, "full": i in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15), "tag": ("A%05dL8" % i) if i <= 15 else ""} for i in range(1, 27)]
-    return {"host": "bareos-sd.example.com", "demo": True, "tools": {"mtx": True, "lsscsi": True, "udevadm": True}, "notes": [], "sd_dir": "/etc/bareos/bareos-sd.d",
-            "sd_dir_writable": True, "sd_restart": False, "changer_cmd_exists": True, "sd_password": True, "existing": {"Autochanger": [], "Device": ["FileStorage"]},
-            "changers": [{"sg": "/dev/sg4", "vendor": "IBM", "model": "3573-TL", "rev": "C.40", "scsi": "2:0:1:1", "serial": "00L4U78Q7589_LL0", "ch": "sch0",
-                          "byid": ["/dev/tape/by-id/scsi-3500507631240f4cd-changer"],
-                          "mtx": {"summary": "2 Drives, 26 Slots ( 2 Import/Export )",
-                                  "drives": [{"index": 0, "full": False, "from": None, "tag": ""}, {"index": 1, "full": True, "from": 3, "tag": "A00003L8"}], "slots": slots}}],
-            "drives": [{"sg": "/dev/sg2", "vendor": "IBM", "model": "ULT3580-HH8", "rev": "KY4H", "scsi": "2:0:1:0", "serial": "10WT012345", "nst": "/dev/nst0", "byid": ["/dev/tape/by-id/scsi-3500507631240f4c1-nst"]},
-                       {"sg": "/dev/sg3", "vendor": "IBM", "model": "ULT3580-HH8", "rev": "KY4H", "scsi": "2:0:2:0", "serial": "10WT012346", "nst": "/dev/nst1", "byid": ["/dev/tape/by-id/scsi-3500507631240f4c5-nst"]}]}
+    """Demo: one FC card with two ports, two zones (targets) per port, a library split into two partitions."""
+    hosts = [("host2", "0000:04:00.0", "21:00:00:24:ff:4a:10:c4"), ("host3", "0000:04:00.1", "21:00:00:24:ff:4a:10:c5")]
+    tgts = [("50:05:07:63:12:40:f4:c0", 0), ("50:05:07:63:12:40:f4:d0", 1)]
+    fc = [{"host": h, "num": int(h[4:]), "pci": pci, "card": pci[:-2], "wwpn": w, "wwnn": "20:00:00:24:ff:4a:10:c0", "state": "Online", "speed": "16 Gbit", "type": "NPort (fabric via point-to-point)",
+           "rports": [{"wwpn": t, "wwnn": t[:-5] + "00:00", "id": "0x0%d0100" % (int(h[4:]) + i), "roles": "FCP Target", "state": "Online", "target": str(i), "channel": 0} for t, i in tgts]}
+          for h, pci, w in hosts]
+    def slots(first, n, ie):
+        return [{"slot": i, "ie": i > n - ie, "full": (i - first) % 3 != 2 and i <= n - ie, "tag": ("%s%05dL8" % ("A" if first == 1 else "B", i)) if (i - first) % 3 != 2 and i <= n - ie else ""} for i in range(1, n + 1)]
+    sgn = [0]
+    def path(kind, hi, t, lun, serial, model, vendor="IBM"):
+        h, pci, w = hosts[hi]
+        sgn[0] += 1
+        n = sgn[0]
+        p = {"sg": "/dev/sg%d" % n, "vendor": vendor, "model": model, "rev": "KY4H", "scsi": "%d:0:%d:%d" % (int(h[4:]), t, lun), "serial": serial, "lun": lun, "fc_host": h, "fc_wwpn": w,
+             "target_wwpn": tgts[t][0], "byid": ["/dev/tape/by-id/scsi-%s%s" % (serial, "-changer" if kind == "c" else "-nst")],
+             "bypath": ["/dev/tape/by-path/pci-%s-fc-0x%s-lun-%d-%s" % (pci, tgts[t][0].replace(":", ""), lun, "changer" if kind == "c" else "nst")]}
+        if kind == "c":
+            p["ch"] = "sch%d" % n
+        else:
+            p["nst"] = "/dev/nst%d" % n
+        return p
+    changers, drives = [], []
+    for t, (tw, _) in enumerate(tgts):
+        ser = "00L4U78Q%d_LL%d" % (7589 + t, t)
+        mtxd = {"summary": "2 Drives, 26 Slots ( 2 Import/Export )", "drives": [{"index": 0, "full": t == 0, "from": 3 if t == 0 else None, "tag": "A00003L8" if t == 0 else ""}, {"index": 1, "full": False, "from": None, "tag": ""}],
+                "slots": slots(1 if t == 0 else 101, 26, 2)}
+        changers.append({"kind": "changer", "serial": ser, "vendor": "IBM", "model": "3573-TL", "rev": "C.40", "paths": [path("c", hi, t, 0, ser, "3573-TL") for hi in (0, 1)], "mtx": mtxd, "mtx_dev": "/dev/sg1"})
+        for k in range(2):
+            ds = "10WT01%d%d%d" % (t, k, 0)
+            g = {"kind": "drive", "serial": ds, "vendor": "IBM", "model": "ULT3580-HH8", "rev": "KY4H", "paths": [path("d", hi, t, 1 + k, ds, "ULT3580-HH8") for hi in (0, 1)]}
+            for p in g["paths"]:
+                p["demo_loaded"] = bool(mtxd["drives"][k]["full"])
+            drives.append(g)
+    res = {"host": "bareos-sd.example.com", "demo": True, "fc": fc, "tools": {"mtx": True, "mt": True, "lsscsi": True, "udevadm": True}, "sd_dir": "/etc/bareos/bareos-sd.d",
+           "sd_dir_writable": True, "sd_restart": False, "changer_cmd_exists": True, "sd_password": True, "existing": {"Autochanger": [], "Device": ["FileStorage"]},
+           "changers": changers, "drives": drives,
+           "notes": ["Some devices are visible through more than one path (several FC ports): each is listed once with all its paths. Bareos must use exactly one path per drive."]}
+    tape_hints(res)
+    return res
 
 
 def _q(s):
@@ -2264,6 +2396,9 @@ def tape_texts(b):
     drives = b.get("drives") or []
     if not isinstance(drives, list) or not 1 <= len(drives) <= 64:
         raise ValueError("add at least one drive")
+    devs_ = [str(d.get("device", "")).strip() for d in drives]
+    if len(set(devs_)) < len(devs_):
+        raise ValueError("the same device is used for more than one drive (a drive seen through two FC ports must be used only once)")
     seen, dnames, dtexts = set(), [], []
     for d in drives:
         idx = d.get("index")
@@ -2382,6 +2517,22 @@ def tape_apply(b, handler):
 def tape_cmd(b, handler):
     """Follow-up commands after the library exists: status, update slots, label barcodes, restart SD."""
     act, stor = str(b.get("action", "")), str(b.get("storage", "")).strip()
+    if act == "devstatus":                 # is a tape loaded in this drive? (used to verify the drive index mapping)
+        dev = str(b.get("device", "")).strip()
+        if not DEV_RE.match(dev):
+            raise ValueError("invalid device")
+        if CFG["demo"]:
+            for g in tape_demo_scan()["drives"]:
+                for p in g["paths"]:
+                    if dev in [p.get("nst")] + p["byid"] + p["bypath"]:
+                        return {"ok": True, "loaded": bool(p.get("demo_loaded")), "output": "demo"}
+            return {"ok": False, "error": "unknown demo device"}
+        if not re.match(r"^/dev/n?st\d+[lma]?$", os.path.realpath(dev)):
+            raise ValueError("not a tape device")
+        if not shutil.which("mt"):
+            return {"ok": False, "error": "mt is not installed (dnf install mt-st)"}
+        rc, out = _run_t(["mt", "-f", dev, "status"], 30)
+        return {"ok": rc == 0, "loaded": bool(re.search(r"\bONLINE\b", out)), "output": out.strip()[-600:], **({} if rc == 0 else {"error": out.strip()[-200:]})}
     if act == "restartsd":
         if CFG["demo"]:
             return {"ok": True, "output": "demo: storage daemon restarted"}

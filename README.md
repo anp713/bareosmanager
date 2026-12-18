@@ -126,7 +126,14 @@ backup.example.com {
 *Storage → + Add tape library...* scans the host for medium changers and tape drives, lets you map drive index ↔ device, previews the generated
 SD resources (`Autochanger`, one `Device` per drive) and the director `Storage`, and creates them with a syntax test and automatic rollback.
 
+The scan also understands **Fibre Channel** setups: it lists the HBA cards and ports with their WWPNs and the targets (zones) each port sees,
+merges the several paths of one drive or changer into a single entry (matched by serial number), groups the drives by **library partition**
+(each partition has its own changer) and lets you pick exactly one path per drive. *Check drives* runs `mt status` on each chosen device and
+compares "tape loaded" with what the library reports for that drive index, which catches a wrong index-to-device mapping.
+After finishing one partition the wizard offers the next one.
+
 Requirements and notes:
+* `dnf install mt-st` for the drive check (in addition to `mtx`).
 * Run BareosManager on the **storage daemon host** (the scan looks at local devices). For a remote SD use the preview and copy the SD files by hand.
 * `dnf install mtx` for the slot list. The service user needs read access to `/dev/sg*` and `/dev/nst*` (the unit adds group `tape`, `PrivateDevices=false`).
 * Writing the SD files is optional: `SD_EDIT=1 sudo ./install.sh` gives group `bareos` write access to `/etc/bareos/bareos-sd.d`

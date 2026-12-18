@@ -1359,66 +1359,89 @@ function awClick(e){const t=e.target.closest('[data-a]');if(!t||!AW)return;const
 // ---------------------------------------------------------------- tape library wizard
 let TW=null;
 const twGuess=m=>{m=String(m||'');const x=/HH(\d+)|ULT3580-TD(\d)|Ultrium[ -]?(\d)|LTO-?(\d)/i.exec(m);let g=x&&(x[1]||x[2]||x[3]||x[4]);return g?'LTO-'+g:'LTO'};
+const twClean=s=>String(s||'').trim().replace(/[^A-Za-z0-9_.\- ]+/g,'').replace(/\s+/g,'-');
+const gkey=g=>g.serial||(g.paths[0]&&g.paths[0].sg)||'';
+const twPathTxt=p=>p.fc_wwpn?'FC port '+p.fc_wwpn+' \u2192 target '+(p.target_wwpn||'?')+', LUN '+p.lun:'SCSI '+p.scsi;
+const twDevs=g=>{const o=[];((g&&g.paths)||[]).forEach(p=>{[].concat(p.byid||[],p.bypath||[],[p.nst||p.sg||'']).filter(Boolean).forEach(v=>{if(!o.some(x=>x.v==v))o.push({v,p})})});return o};
+const twDefault=g=>{const p=g&&g.paths[0];if(!p)return '';if(g.paths.length>1)return (p.bypath&&p.bypath[0])||p.nst||p.sg||'';return (p.byid&&p.byid[0])||(p.bypath&&p.bypath[0])||p.nst||p.sg||''};
 async function openTape(){
  if(!(INFO&&INFO.edit)){toast('The tape library wizard creates resources: it needs --allow-edit and an admin token.','err');return}
- TW={step:1,busy:false,err:'',scan:null,result:null,plan:null,ack:false,out:'',
+ TW={step:1,busy:false,err:'',scan:null,result:null,plan:null,ack:false,out:'',part:-1,chk:{},
   d:{name:'',changer:'',cmd:'/usr/lib/bareos/scripts/mtx-changer %c %o %S %a %d',media:'LTO',drives:[],address:'',storage:'',always_open:true,maxfile:'',write_sd:true,create_storage:true,pw_from_sd:true,password:''},L:{Pool:[]}};
  twDraw();twScan()}
+function twApplyPart(i){const S=TW.scan,d=TW.d,c=S.changers[i];TW.chk={};TW.plan=null;
+ if(!c){TW.part=-1;d.changer='';d.name=d.name||'Tapedrive';d.storage=d.name;d._sn=d.name;d.drives=S.drives.map((g,n)=>({index:n,device:twDefault(g),gi:n}));if(S.drives[0])d.media=twGuess(S.drives[0].model);return}
+ TW.part=i;d.changer=twDefault(c);d.name=twClean('Library-'+c.vendor+'-'+c.model+(S.changers.length>1?'-p'+(i+1):''));d.storage=d.name;d._sn=d.name;
+ const ks=c.drive_keys||[],ds=S.drives.map((g,n)=>[g,n]).filter(([g])=>ks.includes(gkey(g)));
+ d.drives=ds.map(([g,n],k)=>({index:k,device:twDefault(g),gi:n}));const g0=ds[0]?ds[0][0]:S.drives[0];if(g0)d.media=twGuess(g0.model)}
 async function twScan(){TW.busy=true;TW.err='';twDraw();
- try{TW.scan=await ceGet('tapescan');if(TW.scan.error)throw new Error(TW.scan.error);const S=TW.scan,d=TW.d;
+ try{const S=await ceGet('tapescan');if(S.error)throw new Error(S.error);TW.scan=S;
   try{(await get('config/all')).forEach(x=>{if(x.type=='Pool')TW.L.Pool.push(x.name)})}catch(e){}
-  const c=S.changers[0];if(c&&!d.changer){d.changer=(c.byid&&c.byid[0])||c.sg;d.name=twClean('Library-'+(c.vendor+'-'+c.model));d.storage=d.name;
-   const n=(c.mtx&&c.mtx.drives.length)||S.drives.length;d.drives=[];for(let i=0;i<n;i++){const dv=S.drives[i];d.drives.push({index:i,device:dv?(dv.byid&&dv.byid[0])||dv.nst||'':''})}}
-  else if(!c&&S.drives.length&&!d.drives.length){d.name='Tapedrive';d.storage=d.name;d.drives=S.drives.map((dv,i)=>({index:i,device:(dv.byid&&dv.byid[0])||dv.nst||''}))}
-  if(S.drives[0])d.media=twGuess(S.drives[0].model);d.address=d.address||S.host||'';d._sn=d.name}
+  twApplyPart(S.changers.length?0:-1);TW.d.address=TW.d.address||S.host||''}
  catch(e){TW.err=e.message}
  TW.busy=false;twDraw()}
-const twClean=s=>String(s||'').trim().replace(/[^A-Za-z0-9_.\- ]+/g,'').replace(/\s+/g,'-');
 function twDraw(){
  let el=document.getElementById('tw');
  if(!el){el=document.createElement('div');el.id='tw';el.className='jwd';document.body.appendChild(el);el.addEventListener('click',twClick);
   const h=e=>{const f=e.target.dataset.f;if(!f||!TW)return;const v=e.target.type=='checkbox'?e.target.checked:e.target.value;
    if(f=='ack'){TW.ack=v;twBtn();return}
-   const m=/^dev(\d+)$/.exec(f);if(m){TW.d.drives[+m[1]].device=v;return}
+   if(f=='part'){twApplyPart(+v);return twDraw()}
+   let m=/^dev(\d+)$/.exec(f);if(m){TW.d.drives[+m[1]].device=v;delete TW.chk[+m[1]];return}
+   m=/^ix(\d+)$/.exec(f);if(m){TW.d.drives[+m[1]].index=+v;delete TW.chk[+m[1]];return}
+   m=/^g(\d+)$/.exec(f);if(m){const r=TW.d.drives[+m[1]];r.gi=+v;const g=TW.scan.drives[+v];if(g)r.device=twDefault(g);delete TW.chk[+m[1]];return twDraw()}
    TW.d[f]=v;if(f=='name'&&TW.d.storage==TW.d._sn){TW.d.storage=v}TW.d._sn=TW.d.name;if(['write_sd','create_storage','pw_from_sd'].includes(f)){twDraw()}};
   el.addEventListener('input',h);el.addEventListener('change',h)}
- el.innerHTML=`<div class="rzbox" style="width:min(820px,96vw);height:auto;max-height:92vh"><div class="rzh"><b>Add tape library &mdash; ${TW.result?'done':'step '+TW.step+' of 3'}</b><span data-a="twclose" style="cursor:pointer">&#10005;</span></div><div class="rzb" style="overflow:auto">${twBody()}</div>
+ const more=TW.scan&&TW.part>=0&&TW.scan.changers.length>TW.part+1;
+ el.innerHTML=`<div class="rzbox" style="width:min(960px,97vw);height:auto;max-height:93vh"><div class="rzh"><b>Add tape library &mdash; ${TW.result?'done':'step '+TW.step+' of 3'}${TW.scan&&TW.scan.changers.length>1&&TW.part>=0?' &mdash; partition '+(TW.part+1)+' of '+TW.scan.changers.length:''}</b><span data-a="twclose" style="cursor:pointer">&#10005;</span></div><div class="rzb" style="overflow:auto">${twBody()}</div>
  <div class="rzf">${TW.busy?'<span>Working...</span>':''}${TW.err?`<span class="rze">${esc(TW.err)}</span>`:''}<span style="flex:1"></span>
- ${TW.result?'<button data-a="twclose">Close</button>':`<button data-a="twclose">Cancel</button>${TW.step>1?'<button data-a="twback">&laquo; Back</button>':''}${TW.step==1?'<button data-a="twscan">Scan again</button>':''}${TW.step<3?'<button data-a="twnext">Next &raquo;</button>':'<button data-a="twgo" disabled>Create</button>'}`}</div></div>`;twBtn()}
+ ${TW.result?(TW.result.ok&&more?'<button data-a="twnextpart">Configure next partition &raquo;</button>':'')+'<button data-a="twclose">Close</button>':`<button data-a="twclose">Cancel</button>${TW.step>1?'<button data-a="twback">&laquo; Back</button>':''}${TW.step==1?'<button data-a="twscan">Scan again</button>':''}${TW.step<3?'<button data-a="twnext">Next &raquo;</button>':'<button data-a="twgo" disabled>Create</button>'}`}</div></div>`;twBtn()}
 function twBtn(){const b=document.querySelector('#tw [data-a=twgo]');if(b)b.disabled=!TW.ack||TW.busy}
+const twPaths=g=>g.paths.map(p=>`<div style="font-size:11px;white-space:nowrap">${p.fc_wwpn?esc(p.fc_host)+' &middot; '+esc(p.fc_wwpn)+' &rarr; '+esc(p.target_wwpn||'?')+' &middot; LUN '+p.lun:'SCSI '+esc(p.scsi)} <span style="color:#7a889b">&middot; ${esc(p.nst||p.sg)}</span></div>`).join('');
+function twChkTxt(i,row){const r=TW.chk[i];if(!r)return '';if(r.error)return `<span style="color:#a12020">${esc(r.error)}</span>`;
+ const c=TW.scan.changers[TW.part],e=c&&c.mtx?c.mtx.drives.find(x=>x.index==row.index):null,l=r.loaded?'tape loaded':'empty';
+ if(e&&e.full!==r.loaded)return `<span style="color:#a12020"><b>${l}</b> &mdash; the library says drive ${row.index} is ${e.full?'full':'empty'}: wrong index or device?</span>`;
+ if(e&&e.full)return `<span style="color:#2e7d32"><b>${l}</b> &mdash; matches the library${e.tag?' (tape '+esc(e.tag)+')':''}</span>`;
+ return `<b>${l}</b>${e?' <span class="pat">(both empty: the index cannot be verified &mdash; load a tape with <code>mtx -f CHANGER load SLOT '+row.index+'</code> and check again)</span>':''}`}
 function twBody(){
  const S=TW.scan,d=TW.d,R=TW.result,o=(l,sel,f)=>l.map(c=>`<option value="${esc(c)}" ${c==sel?'selected':''}>${esc(f?f(c):c)}</option>`).join('');
  const row=(l,c,h)=>`<div class="rzrow"><b>${l}</b><span style="flex:1">${c}${h?`<br><span style="color:#7a889b;font-size:11px">${h}</span>`:''}</span></div>`;
- const inp=(f,ph)=>`<input type="text" data-f="${f}" value="${esc(d[f])}" placeholder="${ph||''}">`;
+ const inp=(f,ph)=>`<input type="text" data-f="${f}" value="${esc(d[f])}" placeholder="${ph||''}" style="width:100%">`;
  if(R){const st=(R.steps||[]).map(s=>`<div class="${s.ok?'rzinfo':'rzwarn'}" style="${s.ok?'border-color:#5a9a64;background:#eef9f0':''}"><b>${esc(s.step)}</b><pre style="white-space:pre-wrap;margin:4px 0 0">${esc(s.text||'')}</pre></div>`).join('');
   if(!R.ok)return `<div class="rzwarn"><b>Not created.</b> ${esc(R.error||'')}</div>${st}`;
-  const nm=esc(d.storage);
-  return `<div class="rzinfo" style="border-color:#5a9a64;background:#eef9f0"><b>Tape library '${esc(d.name)}' was configured.</b></div>${st}
-  <h4>Next steps</h4><ol style="line-height:1.7;margin:4px 0 8px 18px"><li>${d.write_sd?'Restart the storage daemon so it picks up the new devices':'Copy the SD files shown in step 3 to the storage daemon host and restart it'}: <code>systemctl restart bareos-sd</code> ${R.restart_possible?'<button data-a="twrestart">Restart now</button>':''} <span style="color:#a12020">(running jobs on this SD are interrupted)</span></li>
+  const nm=esc(d.storage),more=S&&TW.part>=0&&S.changers.length>TW.part+1;
+  return `<div class="rzinfo" style="border-color:#5a9a64;background:#eef9f0"><b>Tape library '${esc(d.name)}' was configured.</b>${more?' The library has more partitions: use "Configure next partition" below.':''}</div>${st}
+  <h4>Next steps</h4><ol style="line-height:1.7;margin:4px 0 8px 18px"><li>${d.write_sd?'Restart the storage daemon so it picks up the new devices':'Copy the SD files shown in step 3 to the storage daemon host and restart it'}: <code>systemctl restart bareos-sd</code> ${R.restart_possible?'<button data-a="twrestart">Restart now</button>':''} <span style="color:#a12020">(running jobs on this SD are interrupted)</span>${more?'<br><span style="color:#7a889b">Configure all partitions first, then restart the SD once.</span>':''}</li>
   <li>Read the library content: <button data-a="twcmd" data-c="slots">update slots</button> <button data-a="twcmd" data-c="status">status storage</button></li>
   <li>Label the tapes by barcode into pool: <select data-f="pool">${o(TW.L.Pool,d.pool||TW.L.Pool[0])}</select> <button data-a="twcmd" data-c="label">label barcodes</button></li></ol>
   <div style="color:#7a889b;font-size:12px">Storage: ${nm}. Create a pool for tapes first if none fits (Config &rarr; Pools).</div>${TW.out?`<h4>Output</h4><pre style="max-height:240px;overflow:auto">${esc(TW.out)}</pre>`:''}`}
  if(TW.step==1){
   if(!S)return `<p>${TW.busy?'Scanning this host...':'No scan yet.'}</p>`;
-  const warn=(S.notes||[]).map(n=>`<div class="rzwarn">${esc(n)}</div>`).join('')+(S.tools&&!S.tools.mtx?'<div class="rzwarn"><b>mtx is not installed</b> - the slot list cannot be read. <code>dnf install mtx</code></div>':'');
-  const ch=S.changers.map(c=>{const m=c.mtx;return `<tr><td><code>${esc(c.sg)}</code>${c.ch?' / '+esc(c.ch):''}</td><td>${esc(c.vendor)} ${esc(c.model)}<br><span style="color:#7a889b">fw ${esc(c.rev)}${c.serial?' &middot; S/N '+esc(c.serial):''}</span></td>
-   <td>${m?esc(m.summary)+'<br>'+m.slots.filter(x=>x.full).length+' tapes in '+m.slots.filter(x=>!x.ie).length+' slots, '+m.drives.filter(x=>x.full).length+' in drives':`<span style="color:#a12020">${esc(c.mtx_error||'')}</span>`}</td></tr>`}).join('');
-  const dr=S.drives.map(x=>`<tr><td><code>${esc(x.nst||'(no st device)')}</code><br><code style="font-size:11px">${esc(x.sg)}</code></td><td>${esc(x.vendor)} ${esc(x.model)}<br><span style="color:#7a889b">fw ${esc(x.rev)}${x.serial?' &middot; S/N '+esc(x.serial):''}</span></td><td style="font-size:11px">${(x.byid||[]).map(esc).join('<br>')}</td><td>SCSI ${esc(x.scsi)}</td></tr>`).join('');
-  const tags=S.changers.length&&S.changers[0].mtx?S.changers[0].mtx.slots.filter(x=>x.full&&x.tag).map(x=>x.tag).join(', '):'';
-  return `${warn}<h4>Medium changers</h4>${S.changers.length?`<table class="rzt"><tr><th>Device</th><th>Model</th><th>Content</th></tr>${ch}</table>`:'<p style="color:#7a889b">None found. A single stand-alone drive can still be added in the next step.</p>'}
-  <h4>Tape drives</h4>${S.drives.length?`<table class="rzt"><tr><th>Device</th><th>Model</th><th>Stable path (by-id)</th><th>Address</th></tr>${dr}</table>`:'<p style="color:#7a889b">None found.</p>'}
-  ${tags?`<h4>Barcodes seen</h4><div style="font-size:12px;max-height:70px;overflow:auto">${esc(tags)}</div>`:''}
-  <div style="color:#7a889b;font-size:12px;margin-top:8px">The scan runs on the host of BareosManager (${esc(S.host||'')}); it must be the storage daemon host. Existing in SD config: ${esc((S.existing.Autochanger||[]).concat(S.existing.Device||[]).join(', ')||'-')}.</div>`}
+  const warn=(S.notes||[]).map(n=>`<div class="rzinfo">${esc(n)}</div>`).join('')+(S.tools&&!S.tools.mtx?'<div class="rzwarn"><b>mtx is not installed</b> - the slot list cannot be read. <code>dnf install mtx</code></div>':'')+(S.tools&&!S.tools.mt?'<div class="rzinfo"><b>mt is not installed</b> - the drive check in step 2 is not available. <code>dnf install mt-st</code></div>':'');
+  const cards=[...new Set((S.fc||[]).map(f=>f.card))];
+  const fc=(S.fc||[]).length?`<h4>Fibre Channel &mdash; ${cards.length} card${cards.length==1?'':'s'}, ${S.fc.length} port${S.fc.length==1?'':'s'}</h4><table class="rzt"><tr><th>Card (PCI)</th><th>Port</th><th>Port WWPN</th><th>State</th><th>Speed</th><th>Targets seen on this port (zones)</th></tr>${S.fc.map(f=>`<tr><td>${esc(f.card)}</td><td>${esc(f.host)} <span class="pat">(function ${esc((f.pci||'').slice(-1))})</span></td><td><code>${esc(f.wwpn)}</code></td><td><span class="st ${/online/i.test(f.state)?'ok':'err'}"><i class="dot"></i>${esc(f.state)}</span></td><td>${esc(f.speed)}</td><td>${f.rports.length?f.rports.map(r=>`<div style="font-size:11px"><code>${esc(r.wwpn)}</code> ${esc(r.roles)} <span class="pat">target ${esc(r.target)}${/online/i.test(r.state)?'':' &middot; '+esc(r.state)}</span></div>`).join(''):'<span class="pat">no target visible</span>'}</td></tr>`).join('')}</table>`:'<div class="pat" style="margin:6px 0">No Fibre Channel ports found (/sys/class/fc_host) &mdash; devices are SAS/SCSI attached.</div>';
+  const ch=S.changers.map((c,i)=>{const m=c.mtx;return `<tr><td><b>${esc(c.vendor)} ${esc(c.model)}</b><br><span class="pat">fw ${esc(c.rev)}${c.serial?' &middot; S/N '+esc(c.serial):' &middot; no serial'}</span></td><td>${twPaths(c)}</td>
+   <td>${m?esc(m.summary)+'<br>'+m.slots.filter(x=>x.full).length+' tapes in '+m.slots.filter(x=>!x.ie).length+' slots, '+m.drives.filter(x=>x.full).length+' in drives':`<span style="color:#a12020">${esc(c.mtx_error||'')}</span>`}</td>
+   <td>${(c.drive_keys||[]).length} drive${(c.drive_keys||[]).length==1?'':'s'}${c.count_ok===false?` <span style="color:#a12020" title="The library reports ${m.drives.length} drives for this partition">&ne; ${m.drives.length} in library</span>`:c.count_ok?' <span style="color:#2e7d32">&check;</span>':''}</td></tr>`}).join('');
+  const dr=S.drives.map(x=>`<tr><td><b>${esc(x.vendor)} ${esc(x.model)}</b><br><span class="pat">fw ${esc(x.rev)}${x.serial?' &middot; S/N '+esc(x.serial):' &middot; no serial: duplicate paths cannot be detected'}</span></td><td>${twPaths(x)}</td><td>${x.paths.length>1?x.paths.length+' paths':'1 path'}</td><td>${(x.partitions||[]).length?x.partitions.map(k=>{const i=S.changers.findIndex(c=>gkey(c)==k);return 'partition '+(i+1)}).join(', '):'<span class="pat">unknown</span>'}</td></tr>`).join('');
+  return `${warn}${fc}<h4>Library partitions (medium changers)</h4>${S.changers.length?`<table class="rzt"><tr><th>Changer</th><th>Paths</th><th>Content</th><th>Drives (guess)</th></tr>${ch}</table><div class="pat">Each partition of a library has its own changer device. Drives are assigned to a partition by the FC target they are reached through; check this in step 2.</div>`:'<p style="color:#7a889b">No medium changer found. A stand-alone drive can still be added in the next step.</p>'}
+  <h4>Tape drives</h4>${S.drives.length?`<table class="rzt"><tr><th>Drive</th><th>Paths (one line per FC port)</th><th>Visible</th><th>Partition (guess)</th></tr>${dr}</table>`:'<p style="color:#7a889b">None found.</p>'}
+  <div style="color:#7a889b;font-size:12px;margin-top:8px">The scan runs on the host of BareosManager (${esc(S.host||'')}); it must be the storage daemon host. Already in the SD config: ${esc((S.existing.Autochanger||[]).concat(S.existing.Device||[]).join(', ')||'-')}.</div>`}
  if(TW.step==2){
-  const chs=(S?S.changers:[]).flatMap(c=>(c.byid||[]).concat([c.sg])),dvs=(S?S.drives:[]).flatMap(x=>(x.byid||[]).concat([x.nst]).filter(Boolean));
-  const dl=(id,l)=>`<datalist id="${id}">${[...new Set(l)].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
-  return `${row('Library name',inp('name'),'Becomes the SD Autochanger name; devices are called NAME-drive0, NAME-drive1 ...')}
-  ${row('Changer device',`<input type="text" list="twch" data-f="changer" value="${esc(d.changer)}">${dl('twch',chs)}`,'Prefer the stable /dev/tape/by-id path; /dev/sgN can change after a reboot. Leave empty for stand-alone drives and remove the changer by hand.')}
+  const c=S.changers[TW.part],multi=[c].concat(d.drives.map(x=>S.drives[x.gi])).filter(Boolean).some(g=>g.paths.length>1);
+  const dl=(id,g)=>`<datalist id="${id}">${twDevs(g).map(x=>`<option value="${esc(x.v)}">${esc(twPathTxt(x.p))}</option>`).join('')}</datalist>`;
+  const drows=d.drives.map((x,i)=>{const g=S.drives[x.gi];return `<tr><td><input type="number" min="0" data-f="ix${i}" value="${x.index}" style="width:52px"></td>
+   <td><select data-f="g${i}"><option value="-1" ${x.gi<0?'selected':''}>(manual device)</option>${S.drives.map((q,n)=>`<option value="${n}" ${n==x.gi?'selected':''}>${esc(q.vendor+' '+q.model)} &middot; ${esc(q.serial||'no S/N')}${q.paths.length>1?' ('+q.paths.length+' paths)':''}</option>`).join('')}</select></td>
+   <td><input type="text" list="twdl${i}" data-f="dev${i}" value="${esc(x.device)}" style="width:100%;min-width:240px">${dl('twdl'+i,g)}</td><td style="font-size:12px;white-space:normal;min-width:150px;max-width:260px">${twChkTxt(i,x)}</td><td><button data-a="twdel" data-i="${i}">&times;</button></td></tr>`}).join('');
+  const lib=c&&c.mtx?c.mtx.drives.length:null;
+  return `${row('Library partition',`<select data-f="part"><option value="-1" ${TW.part<0?'selected':''}>no changer (stand-alone drives)</option>${S.changers.map((q,i)=>`<option value="${i}" ${i==TW.part?'selected':''}>Partition ${i+1}: ${esc(q.vendor+' '+q.model)} &middot; ${esc(q.serial||q.paths[0].sg)} &middot; ${(q.drive_keys||[]).length} drives${q.paths.length>1?' &middot; '+q.paths.length+' paths':''}</option>`).join('')}</select>`,S.changers.length>1?'Every partition is its own library in Bareos: configure them one after the other.':'')}
+  ${row('Library name',inp('name'),'Becomes the SD Autochanger name; devices are called NAME-drive0, NAME-drive1 ...')}
+  ${row('Changer device',`<input type="text" list="twch" data-f="changer" value="${esc(d.changer)}" style="width:100%">${dl('twch',c)}`,c?'Pick the path: <b>by-path</b> names pin one FC port; by-id names are shorter but ambiguous when the changer is seen through two ports.':'')}
   ${row('Changer command',inp('cmd'),S&&!S.changer_cmd_exists?'<span style="color:#a12020">/usr/lib/bareos/scripts/mtx-changer not found on this host</span>':'default of the bareos-storage-tape package')}
   ${row('Media type',inp('media'),'Must be identical for all drives in the library; tapes of other generations need another media type.')}
-  <h4>Drives</h4><div style="color:#7a889b;font-size:12px;margin-bottom:4px">Drive Index = the number the library gives the drive. Check the mapping (device &harr; index) before the first backup: Bareos otherwise loads tapes into the wrong drive.</div>
-  <table class="rzt"><tr><th>Index</th><th>Archive device (nst, no-rewind)</th><th></th></tr>${d.drives.map((x,i)=>`<tr><td>${x.index}</td><td><input type="text" list="twdv" data-f="dev${i}" value="${esc(x.device)}" style="width:100%"></td><td><button data-a="twdel" data-i="${i}">&times;</button></td></tr>`).join('')}</table>${dl('twdv',dvs)}
-  <button data-a="twadd">+ drive</button>
+  ${multi?`<div class="rzinfo"><b>Multipath:</b> these devices are visible through two FC ports. Bareos must use <b>exactly one path per drive</b> and never two paths of the same drive in two Device resources. The wizard pre-selects the by-path name of the first port; you may spread the drives over both ports (drive 0 via port A, drive 1 via port B) to use both links.</div>`:''}
+  <h4>Drives</h4><div style="color:#7a889b;font-size:12px;margin-bottom:4px">Index = the drive number the library reports. ${lib!=null&&lib!=d.drives.length?`<span style="color:#a12020">The library reports ${lib} drive${lib==1?'':'s'} in this partition, ${d.drives.length} configured.</span> `:''}Use <b>Check drives</b> to see whether a tape is loaded and compare with the library.</div>
+  <table class="rzt"><tr><th>Index</th><th>Physical drive</th><th>Device (one path)</th><th>Check</th><th></th></tr>${drows}</table>
+  <button data-a="twadd">+ drive</button> <button data-a="twchk" ${S.tools&&S.tools.mt?'':'disabled title="mt is not installed (dnf install mt-st)"'}>Check drives</button>
   <h4>Director storage</h4>
   ${row('Storage name',inp('storage'),'Name of the Storage resource that jobs and pools use')}
   ${row('SD address',inp('address'),'Host name under which the director and clients reach the storage daemon')}
@@ -1433,22 +1456,29 @@ function twBody(){
   <div class="rzrow"><b>Do it</b><span style="flex:1"><label><input type="checkbox" data-f="write_sd" ${d.write_sd&&sdw?'checked':''} ${sdw?'':'disabled'}> write the SD files here and test them with <code>bareos-sd -t</code></label>${sdw?'':'<br><span style="color:#a12020;font-size:12px">The SD directory is not writable for this service: copy the SD text above to the SD host by hand (the Director part can still be created).</span>'}<br>
   <label><input type="checkbox" data-f="create_storage" ${d.create_storage?'checked':''}> create the Storage in the director (config test + automatic rollback, then reload)</label></span></div>
   <label style="display:block;margin-top:8px"><input type="checkbox" data-f="ack"> I understand that the storage daemon must be restarted afterwards and that a wrong drive order can load tapes into the wrong drive.</label>`}
-async function twNext(){TW.err='';const d=TW.d;
- if(TW.step==1){if(!TW.scan){TW.err='Scan first';return twDraw()}TW.step=2;return twDraw()}
+async function twNext(){TW.err='';const d=TW.d,S=TW.scan;
+ if(TW.step==1){if(!S){TW.err='Scan first';return twDraw()}TW.step=2;return twDraw()}
  if(TW.step==2){if(!d.name||!d.storage||!d.address||!d.media){TW.err='Name, storage, address and media type are required.';return twDraw()}
-  if(!d.drives.length){TW.err='Add at least one drive.';return twDraw()}if(d.drives.some(x=>!x.device)){TW.err='Every drive needs a device.';return twDraw()}
+  if(!d.drives.length){TW.err='Add at least one drive.';return twDraw()}if(d.drives.some(x=>!String(x.device).trim())){TW.err='Every drive needs a device.';return twDraw()}
+  const ix=d.drives.map(x=>+x.index);if(new Set(ix).size<ix.length||ix.some(n=>!Number.isInteger(n)||n<0)){TW.err='Drive indexes must be unique numbers from 0.';return twDraw()}
+  const ser=d.drives.map(x=>S.drives[x.gi]).filter(Boolean).map(gkey);if(new Set(ser).size<ser.length){TW.err='Two rows use the same physical drive (two paths of one drive). Use each drive only once.';return twDraw()}
+  const dv=d.drives.map(x=>x.device.trim());if(new Set(dv).size<dv.length){TW.err='A device is used twice.';return twDraw()}
   TW.busy=true;twDraw();const p=await postJ('tapelib',Object.assign({dry:true},twReq()));TW.busy=false;
   if(p.error){TW.err=p.error;return twDraw()}TW.plan=p;TW.step=3;TW.ack=false;return twDraw()}}
 const twReq=()=>{const d=TW.d;return {name:d.name.trim(),changer:d.changer.trim(),cmd:d.cmd,media:d.media.trim(),drives:d.drives.map(x=>({index:+x.index,device:x.device.trim()})),address:d.address.trim(),storage:d.storage.trim(),always_open:d.always_open,maxfile:d.maxfile,write_sd:d.write_sd&&(!TW.plan||TW.plan.sd_writable),create_storage:d.create_storage,pw_from_sd:d.pw_from_sd,password:d.password}};
-async function twGo(){TW.busy=true;TW.err='';twDraw();const r=await postJ('tapelib',twReq());TW.busy=false;TW.result=r.steps||r.error?r:{ok:false,error:r.error};if(r.error&&!r.steps)TW.result={ok:false,error:r.error,steps:[]};twDraw()}
+async function twGo(){TW.busy=true;TW.err='';twDraw();const r=await postJ('tapelib',twReq());TW.busy=false;TW.result=(r.steps||!r.error)?r:{ok:false,error:r.error,steps:[]};twDraw()}
 async function twCmd(a,extra){TW.busy=true;twDraw();const r=await postJ('tapecmd',Object.assign({action:a,storage:TW.d.storage},extra||{}));TW.busy=false;TW.out=r.error?('Error: '+r.error):(r.output||'');twDraw()}
+async function twCheck(){TW.busy=true;TW.err='';TW.chk={};twDraw();
+ for(let i=0;i<TW.d.drives.length;i++){const x=TW.d.drives[i];try{const r=await postJ('tapecmd',{action:'devstatus',device:String(x.device).trim()});TW.chk[i]=r.error?{error:r.error}:r}catch(e){TW.chk[i]={error:e.message}}}
+ TW.busy=false;twDraw()}
 function twClick(e){const t=e.target.closest('[data-a]');if(!t||!TW)return;const a=t.dataset.a;
  if(a=='twclose'){document.getElementById('tw').remove();TW=null}
  else if(a=='twnext')twNext();else if(a=='twback'){TW.step--;TW.err='';twDraw()}else if(a=='twscan'){TW.d.changer='';TW.d.drives=[];twScan()}
- else if(a=='twgo')twGo();else if(a=='twrestart')twCmd('restartsd');
+ else if(a=='twgo')twGo();else if(a=='twrestart')twCmd('restartsd');else if(a=='twchk')twCheck();
+ else if(a=='twnextpart'){const n=TW.part+1;TW.result=null;TW.step=2;TW.out='';TW.err='';twApplyPart(n);twDraw()}
  else if(a=='twcmd'){const c=t.dataset.c;twCmd(c=='label'?'label':c,c=='label'?{pool:TW.d.pool||TW.L.Pool[0]}:{})}
- else if(a=='twadd'){const n=TW.d.drives.length;TW.d.drives.push({index:n,device:''});twDraw()}
- else if(a=='twdel'){TW.d.drives.splice(+t.dataset.i,1);twDraw()}}
+ else if(a=='twadd'){const n=TW.d.drives.length;TW.d.drives.push({index:n,device:'',gi:-1});twDraw()}
+ else if(a=='twdel'){TW.d.drives.splice(+t.dataset.i,1);TW.chk={};twDraw()}}
 
 // ---------------------------------------------------------------- volume actions
 let VA=null;

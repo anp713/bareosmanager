@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.0
+- Tape library wizard: Fibre Channel aware. Shows HBA cards/ports and the targets (zones) per port, merges multiple paths of the same drive/changer, groups drives by library partition, one path per drive (by-path or by-id), "Check drives" (mt status vs. library), configure several partitions one after the other.
+
 ## 1.5.1
 - Reports: filter bars (result, client, FileSet, pool, level, folder type) plus the top-right text filter for Backup Report and FileSet Folders; summary cards are clickable filters.
 - FileSet Folders: options (compression, signature, one fs), include/exclude patterns, schedule, pool, storage, job size and files, shared-FileSet count, detail panel with the whole FileSet, jobs using it and last runs; extended CSV.
