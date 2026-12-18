@@ -121,6 +121,26 @@ backup.example.com {
 }
 ```
 
+## The config test needs catalog access
+
+Before every reload BareosManager runs `bareos-dir -t` as the service user. That test also opens the catalog database. With the default
+PostgreSQL setup (peer authentication on the Unix socket) only the OS user `bareos` may log in, so the test fails for `bareosgui` with
+*"Peer authentication failed for user bareos"* and the GUI rolls the change back ("The director rejected the new configuration").
+Allow the service user through an ident map (back up both files first):
+
+```
+# /var/lib/pgsql/data/pg_ident.conf
+bareosmap  bareos     bareos
+bareosmap  bareosgui  bareos
+
+# /var/lib/pgsql/data/pg_hba.conf  (above the generic "local all all peer" line)
+local   bareos   bareos   peer map=bareosmap
+```
+
+then `systemctl reload postgresql` and check with `sudo -u bareosgui bareos-dir -t`. This gives the service user access to the catalog
+database, so protect it like an admin account. If the test still complains about `/var/log/bareos/bareos.log` or the mail spool, give the
+unit `ReadWritePaths=-/var/lib/bareos -/var/log/bareos` and group write access to the log.
+
 ## Tape libraries
 
 *Storage → + Add tape library...* scans the host for medium changers and tape drives, lets you map drive index ↔ device, previews the generated

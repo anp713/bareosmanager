@@ -20,7 +20,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "1.6.0"
+VERSION = "1.6.1"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -1293,6 +1293,18 @@ TYPE_DIR = {"Job": "job", "JobDefs": "jobdefs", "Client": "client", "FileSet": "
             "User": "user", "Counter": "counter"}
 
 
+def _test_out(t):
+    """Output and success flag of the director config test; adds a hint when the failure is about the service user, not the configuration."""
+    out, ok = (t.stdout + t.stderr).strip(), t.returncode == 0
+    if not ok and re.search(r"Peer authentication failed|Unable to connect to PostgreSQL|Could not open Catalog", out):
+        out += ("\n\nHINT: the configuration itself may be fine. The test runs as the service user and cannot log in to the catalog database "
+                "(PostgreSQL peer authentication). See the README section 'The config test needs catalog access' (pg_ident map for the service user).")
+    elif not ok and re.search(r"Permission denied|Read-only file system", out):
+        out += ("\n\nHINT: the test could not write its log or spool files as the service user. Check the unit's ReadWritePaths and the permissions of "
+                "/var/log/bareos (README, 'The config test needs catalog access').")
+    return out, ok
+
+
 def cfg_create(b, handler):
     """Create a new resource as <config_dir>/<type>/<name>.conf, check it with the director, then reload."""
     if not edit_enabled():
@@ -1335,7 +1347,7 @@ def cfg_create(b, handler):
     out, ok, warn = "", True, ""
     try:
         t = _srun(shlex.split(CFG["dir_test"]), capture_output=True, text=True, timeout=60)
-        out, ok = (t.stdout + t.stderr).strip(), t.returncode == 0
+        out, ok = _test_out(t)
     except (FileNotFoundError, OSError):
         warn = "The configuration could not be syntax-checked (test command not found); the director checks it again on reload."
     if not ok:
@@ -1405,7 +1417,7 @@ def cfg_delete(b, handler):
     out, ok, warn = "", True, ""
     try:
         t = _srun(shlex.split(CFG["dir_test"]), capture_output=True, text=True, timeout=60)
-        out, ok = (t.stdout + t.stderr).strip(), t.returncode == 0
+        out, ok = _test_out(t)
     except (FileNotFoundError, OSError):
         warn = "The configuration could not be syntax-checked (test command not found); the director checks it again on reload."
     if not ok:
@@ -1470,8 +1482,7 @@ def cfg_edit_save(b, handler):
     out, ok, warn = "", True, ""
     try:
         t = _srun(shlex.split(CFG["dir_test"]), capture_output=True, text=True, timeout=60)
-        out = (t.stdout + t.stderr).strip()
-        ok = t.returncode == 0
+        out, ok = _test_out(t)
     except (FileNotFoundError, OSError):
         warn = "The configuration could not be syntax-checked (test command not found); the director checks it again on reload."
     if not ok:
@@ -1783,7 +1794,7 @@ def cfg_restore(b, handler):
     out, ok, warn = "", True, ""
     try:
         t = _srun(shlex.split(CFG["dir_test"]), capture_output=True, text=True, timeout=60)
-        out, ok = (t.stdout + t.stderr).strip(), t.returncode == 0
+        out, ok = _test_out(t)
     except (FileNotFoundError, OSError):
         warn = "The configuration could not be syntax-checked (test command not found); the director checks it again on reload."
     if not ok:

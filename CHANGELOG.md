@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.1
+- Failed config tests caused by the service user (catalog peer authentication, log/spool permissions) now come with a hint; README documents the pg_ident fix.
+
 ## 1.6.0
 - Tape library wizard: Fibre Channel aware. Shows HBA cards/ports and the targets (zones) per port, merges multiple paths of the same drive/changer, groups drives by library partition, one path per drive (by-path or by-id), "Check drives" (mt status vs. library), configure several partitions one after the other.
 
