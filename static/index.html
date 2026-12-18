@@ -111,7 +111,7 @@ table.nt{border-collapse:collapse;width:100%}
 #depsvg .nd{cursor:pointer}#depsvg .nd:hover rect{stroke-width:2.5}
 #depsvg .dim{opacity:.15}#depsvg .miss rect{stroke:#d03a3a;stroke-dasharray:4 3;fill:#fdecec}
 #depsvg .unused rect{stroke-dasharray:2 2}
-.dnote{width:100%;color:#4a5a6e;font-size:11px}.dnote b.e{color:var(--err)}.dnote b.w{color:#9a6b00}
+.dnote{width:100%;color:#4a5a6e;font-size:11px}.fbar{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.fbar label{white-space:nowrap}.fbar select{margin-left:3px;max-width:200px}.fbar .fc{color:#1d6fb8}.card.clk{cursor:pointer}.card.clk:hover{filter:brightness(.97)}.card.clk.on{outline:2px solid #1d6fb8}.kv td{padding:1px 10px 1px 0;vertical-align:top}.kv td:first-child{color:#7a889b;white-space:nowrap}.pat{color:#7a889b;font-size:11px}.dnote b.e{color:var(--err)}.dnote b.w{color:#9a6b00}
 .cetabs{display:flex;gap:2px;align-items:flex-end;border-bottom:1px solid #c8cfd9;margin-bottom:8px}.cetabs span[data-t]{padding:5px 14px;cursor:pointer;border:1px solid transparent;border-bottom:none;color:#5a6b80;border-radius:3px 3px 0 0}.cetabs span.on{background:#fff;border-color:#c8cfd9;color:#1d2b3a;font-weight:600;margin-bottom:-1px}.cefile{font:11px Consolas,monospace;color:#7a889b;padding:0 4px 6px}
 .cesec{margin:14px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a889b;border-bottom:1px solid #e1e6ed;padding-bottom:2px}.cesec small{text-transform:none;letter-spacing:0}
 .cer{display:grid;grid-template-columns:220px 1fr 40px;gap:8px;align-items:center;padding:3px 0}.cer label{font-weight:600;color:#33465c}.cer label small{display:block;font-weight:400;color:#8a98aa;font-size:11px;line-height:1.2}.cer input[type=text],.cer input[type=password],.cer select{width:100%;box-sizing:border-box}.cer button{padding:1px 6px;min-width:30px}
@@ -345,6 +345,7 @@ function msgHtml(jobid){
  return '<div style="color:#5a6b80;margin-bottom:4px">'+head+err+'</div>'+(body||`<div style="color:#7a889b">${total?'No messages for this job.':'No messages received yet. The director only reports messages that arrive while this console is running, plus the logs of the latest jobs.'}</div>`)}
 function detail(){
  if(view=='report'){repDetail();return}
+ if(view=='paths'){pthDetail();return}
  if(view=='audit'||view=='cfghistory'){histDetail();return}
  if(view.startsWith('cfg_')||view=='deps'){
   $('#tabs').innerHTML='<span class="sel">Configuration</span>';
@@ -427,11 +428,11 @@ async function load(){
   buildNav(bad);document.querySelectorAll('#nav .item').forEach(e=>e.classList.toggle('sel',e.dataset.v==view));
   $('#sRun').textContent='Running: '+jobs.filter(j=>j.jobstatus=='R').length;
   $('#sLast').textContent='Updated '+new Date().toLocaleTimeString();
-  $('#content').classList.toggle('nodetail',view=='reports'||view=='paths');
+  $('#content').classList.toggle('nodetail',view=='reports');
   if(view=='reports')return reports(jobs);
   if(view=='deps'){$('#sCount').textContent='';depsRender();detail();return}
   if(view=='report'){$('#sCount').textContent='';reportRender();detail();return}
-  if(view=='paths'){$('#sCount').textContent='';pathsRender();return}
+  if(view=='paths'){$('#sCount').textContent='';pathsRender();detail();return}
   if(view=='monitoring')summary(jobs);else if(view=='recover')recSummary(jobs);else if(view=='volumes')volBar();else if(view=='archive'){cache.archivepools=cache.archivepools||await get('archivepools').catch(()=>[]);archSummary(cache.archive||[])}else $('#summary').innerHTML='';
   if(sel&&sel.jobid){const f=jobs.find(x=>x.jobid==sel.jobid);if(f)sel=Object.assign({},f,{_k:sel._k})}
   render();detail();
@@ -447,7 +448,7 @@ function applyUi(m,keep){
  setVer();try{localStorage.setItem('ui',m)}catch(e){}
  if(!keep){sortK=null;reload()}}
 function reload(){ui=='nmc'?nmcLoad():load()}
-$('#bRefresh').onclick=load;$('#bMode').onclick=()=>applyUi(ui=='nmc'?'bareos':'nmc');$('#filter').oninput=()=>view=='deps'?depsRender():view=='paths'?pathsRender():render();
+$('#bRefresh').onclick=load;$('#bMode').onclick=()=>applyUi(ui=='nmc'?'bareos':'nmc');$('#filter').oninput=()=>view=='deps'?depsRender():view=='paths'?pathsRender():view=='report'?reportRender():render();
 $('#bStart').onclick=()=>openRun(jobName());$('#bRerun').onclick=()=>openRun('',sel.jobid);
 $('#bLabel').onclick=()=>openVol(null);$('#bBulk').onclick=()=>openBulk();$('#bRestore').onclick=()=>openRestore();$('#bNewJob').onclick=()=>openJob();$('#bNewRes').onclick=()=>{const t=CFGNEW[view];if(t)openRes(t)};
 $('#bCancel').onclick=async()=>{if(confirm('Cancel job #'+sel.jobid+'?')){await post('cancel',sel.jobid);setTimeout(load,500)}};
@@ -466,6 +467,38 @@ function filesetPaths(text){
   m=t.match(/^(?:File|Plugin)\s*=\s*(.+)$/i);
   if(m){const v=m[1].trim().replace(/^"|"$/g,''),sec=st[st.length-1];if(sec=='Include')inc.push(v);else if(sec=='Exclude')exc.push(v)}});
  return {inc,exc}}
+function fsInfo(text){
+ const out={inc:[],exc:[],misc:{}},st=[];let cur=null,opt=null;
+ String(text||'').split('\n').forEach(l=>{const t=l.trim();if(!t||t[0]=='#')return;let m=t.match(/^([A-Za-z][A-Za-z ]*?)\s*\{$/);
+  if(m){st.push(m[1]);if(m[1]=='Include'||m[1]=='Exclude')cur={kind:m[1],files:[],opts:[]};else if(m[1]=='Options')opt={kv:{},pat:[]};return}
+  if(t=='}'){const x=st.pop();if(x=='Options'&&cur&&opt){cur.opts.push(opt);opt=null}else if((x=='Include'||x=='Exclude')&&cur){(x=='Include'?out.inc:out.exc).push(cur);cur=null}return}
+  m=t.match(/^([A-Za-z][A-Za-z ]*?)\s*=\s*(.+?)\s*$/);if(!m)return;const k=m[1].trim(),v=m[2].replace(/^"|"$/g,''),sec=st[st.length-1];
+  if(sec=='Options'&&opt){if(/^(Wild|Regex)/i.test(k))opt.pat.push([k,v]);else opt.kv[k.toLowerCase().replace(/ /g,'')]=v}
+  else if((sec=='Include'||sec=='Exclude')&&cur){if(/^(File|Plugin)$/i.test(k))cur.files.push({v,plugin:/^plugin$/i.test(k)})}
+  else if(st.length==1&&st[0]=='FileSet')out.misc[k.toLowerCase().replace(/ /g,'')]=v});
+ return out}
+const yes_=v=>/^(yes|true|1)$/i.test(String(v||''));
+function fsOpts(blk){            // options of one Include block: short text + patterns
+ const kv={},pat=[];(blk.opts||[]).forEach(o=>{Object.assign(kv,o.kv);o.pat.forEach(([k,v])=>pat.push({ex:yes_(o.kv.exclude),t:k+' '+v}))});
+ const a=[];if(kv.compression)a.push(kv.compression);if(kv.signature)a.push(kv.signature);if(yes_(kv.onefs))a.push('one fs');if(kv.onefs&&!yes_(kv.onefs))a.push('crosses mounts');
+ if(yes_(kv.sparse))a.push('sparse');if(yes_(kv.aclsupport))a.push('ACL');if(yes_(kv.xattrsupport))a.push('xattr');if(yes_(kv.hardlinks))a.push('hardlinks');if(yes_(kv.mtimeonly))a.push('mtime only');if(kv.verify)a.push('verify');
+ return {opt:a.join(', '),pat}}
+const RF={report:{res:'',client:'',fs:'',level:'',pool:''},paths:{kind:'',fs:'',client:'',job:'',res:'',pool:''}};
+try{['report','paths'].forEach(k=>Object.assign(RF[k],JSON.parse(localStorage.getItem('rf_'+k)||'{}')))}catch(e){}
+const rfSave=k=>{try{localStorage.setItem('rf_'+k,JSON.stringify(RF[k]))}catch(e){}};
+const RES_OPTS=[['problems','Problems only'],['failstale','Failed or no recent success'],['fail','Failed'],['stale','No recent success'],['warn','Warning / canceled'],['never','Never run'],['run','Running'],['ok','Success'],['off','Disabled']];
+const RES_PROBLEM=['fail','stale','never','warn'];
+const resMatch=(f,hl)=>!f||(f=='problems'?RES_PROBLEM.includes(hl):f=='failstale'?hl=='fail'||hl=='stale':hl==f);
+function rfSel(k,f,label,opts){        // opts: array of strings or [value,label]
+ const o=opts.map(x=>Array.isArray(x)?x:[x,x]);if(RF[k][f]&&!o.some(x=>x[0]==RF[k][f]))o.push([RF[k][f],RF[k][f]]);
+ o.sort((a,b)=>f=='res'?0:String(a[1]).localeCompare(String(b[1]),undefined,{numeric:true}));
+ return `<label>${label}<select data-rf="${k}.${f}" class="${RF[k][f]?'fc':''}"><option value="">all</option>${o.map(x=>`<option value="${qa(x[0])}" ${RF[k][f]==x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label>`}
+const rfActive=k=>Object.values(RF[k]).some(Boolean)||!!($('#filter').value||'').trim();
+const uniq=a=>[...new Set(a.filter(Boolean))];
+(function(){const sm=document.getElementById('summary');
+ sm.addEventListener('change',e=>{const s=e.target.closest('select[data-rf]');if(!s)return;const [k,f]=s.dataset.rf.split('.');RF[k][f]=s.value;rfSave(k);k=='report'?reportRender():pathsRender()});
+ sm.addEventListener('click',e=>{const c=e.target.closest('[data-rfset]');if(c){const [k,f,v]=c.dataset.rfset.split('|');RF[k][f]=RF[k][f]==v?'':v;rfSave(k);k=='report'?reportRender():pathsRender();return}
+  const b=e.target.closest('[data-rfclear]');if(b){const k=b.dataset.rfclear;Object.keys(RF[k]).forEach(f=>RF[k][f]='');rfSave(k);$('#filter').value='';k=='report'?reportRender():pathsRender()}})})();
 const cfgVal=(text,k)=>{const m=String(text||'').match(new RegExp('^\\s*'+k+'\\s*=\\s*"?([^"\\n]*?)"?\\s*$','im'));return m?m[1]:''};
 const parseSize=s=>{const m=String(s||'').replace(/,/g,'').match(/^([\d.]+)\s*([kmgtp]?)/i);return m?(+m[1])*({'':1,k:2**10,m:2**20,g:2**30,t:2**40,p:2**50}[m[2].toLowerCase()]):0};
 const ago=s=>s<3600?Math.max(1,Math.round(s/60))+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.floor(s/86400)+' d ago';
@@ -473,7 +506,8 @@ const RSEV={fail:0,stale:1,never:2,warn:3,run:4,ok:5,off:6,old:7};
 function repBuild(){
  const jobs=(cache.jobs||[]).filter(j=>(j.type||'B')=='B'),blocks=cache['config/all']||[],by={};
  blocks.forEach(b=>{(by[b.type]=by[b.type]||{})[b.name]=b});
- const fsets={};Object.values(by.FileSet||{}).forEach(b=>{fsets[b.name]=filesetPaths(b.text)});
+ const fsets={};Object.values(by.FileSet||{}).forEach(b=>{fsets[b.name]=Object.assign(filesetPaths(b.text),{info:fsInfo(b.text)})});
+ const jobVal=(cfg,k)=>{if(!cfg)return '';let v=cfgVal(cfg.text,k);if(!v){const jd=cfgVal(cfg.text,'JobDefs');if(jd&&by.JobDefs&&by.JobDefs[jd])v=cfgVal(by.JobDefs[jd].text,k)}return v};
  const cfgJobs=Object.values(by.Job||{}).filter(b=>/^\s*Type\s*=\s*Backup/im.test(b.text)),hasCfg=cfgJobs.length>0;
  const names=new Set([...cfgJobs.map(b=>b.name),...jobs.map(j=>j.name)]),runs={};
  jobs.forEach(j=>{(runs[j.name]=runs[j.name]||[]).push(j)});
@@ -493,7 +527,8 @@ function repBuild(){
   const lastT=last&&validT(last.starttime)?T0(last.starttime):(running?new Date():null),lastAge=lastT?(Date.now()-lastT)/864e5:Infinity;
   const retired=hasCfg?!cfg:lastAge>90;      // job no longer configured (or, without config, not run for 90+ days)
   if(retired)hl='old';
-  rows.push({retired,oldWhy:hasCfg?'Not in configuration':'No run for 90+ days',name:n,client:(last&&last.client)||(running&&running.client)||(cfg?cfgVal(cfg.text,'Client'):''),last,ok,okAge,running,hl,fs,paths:fsets[fs]||{inc:[],exc:[]},hist:fin.slice(0,10),disabled})});
+  rows.push({retired,oldWhy:hasCfg?'Not in configuration':'No run for 90+ days',name:n,client:(last&&last.client)||(running&&running.client)||(cfg?cfgVal(cfg.text,'Client'):''),last,ok,okAge,running,hl,fs,paths:fsets[fs]||{inc:[],exc:[]},hist:fin.slice(0,10),disabled,fsi:(fsets[fs]||{}).info||{inc:[],exc:[],misc:{}},pool:jobVal(cfg,'Pool'),storage:jobVal(cfg,'Storage'),sched:jobVal(cfg,'Schedule'),jobdefs:cfg?cfgVal(cfg.text,'JobDefs'):''})});
+ const fsUse={};rows.forEach(r=>{if(r.fs&&!r.retired)(fsUse[r.fs]=fsUse[r.fs]||[]).push(r.name)});rows.forEach(r=>{r.fsJobs=fsUse[r.fs]||[]});
  rows.sort((a,b)=>RSEV[a.hl]-RSEV[b.hl]||a.name.localeCompare(b.name));
  // storage usage from the volume catalog
  const poolName={};(cache.pools||[]).forEach(p=>{poolName[p.poolid]=p.name});
@@ -509,13 +544,19 @@ const spark=runs=>{const r=runs.slice(0,10).reverse();if(!r.length)return '';con
  return `<svg width="${r.length*7}" height="18">`+r.map((x,i)=>{const hh=Math.max(2,Math.round((+x.jobbytes||0)/mx*16)),c=x.jobstatus=='T'?'#2e9d4b':x.jobstatus=='W'?'#e0a100':x.jobstatus=='A'?'#9aa7b8':'#d03a3a';
   return `<rect x="${i*7}" y="${18-hh}" width="5" height="${hh}" fill="${c}"><title>#${x.jobid} ${qa(x.starttime)} ${fmtB(x.jobbytes)}</title></rect>`}).join('')+'</svg>'};
 const pathsTxt=p=>{if(!p.inc.length)return '';const s=p.inc.slice(0,3).map(esc).join(', ');return '<span title="'+qa(p.inc.join('\n'))+'">'+s+(p.inc.length>3?' <span style="color:#7a889b">+'+(p.inc.length-3)+' more</span>':'')+'</span>'};
+function repMatch(r){const f=RF.report,q=($('#filter').value||'').trim().toLowerCase();
+ if(!resMatch(f.res,r.hl))return false;if(f.client&&r.client!=f.client)return false;if(f.fs&&r.fs!=f.fs)return false;if(f.pool&&r.pool!=f.pool)return false;
+ if(f.level&&!(r.last&&(LV[r.last.level]||r.last.level)==f.level))return false;
+ return !q||(r.name+' '+r.client+' '+r.fs+' '+r.pool+' '+r.sched+' '+r.paths.inc.join(' ')+' '+RLBL(r)).toLowerCase().includes(q)}
 function reportRender(){
- const R=repBuild(),vis=R.rows.filter(r=>repOld||!r.retired),nOld=R.rows.filter(r=>r.retired).length,c=k=>vis.filter(r=>r.hl==k).length,sc=$('#tablewrap').scrollTop;
+ const R=repBuild(),vis0=R.rows.filter(r=>repOld||!r.retired),nOld=R.rows.filter(r=>r.retired).length,c=k=>vis0.filter(r=>r.hl==k).length,sc=$('#tablewrap').scrollTop,vis=vis0.filter(repMatch);
  if(sel&&sel._rep){const f=R.rows.find(x=>x.name==sel.name);if(f)sel._rep=f}
- const lastBytes=vis.filter(r=>!r.retired).reduce((s,r)=>s+(r.last?+r.last.jobbytes||0:0),0);
- $('#summary').innerHTML=[['Backup jobs',vis.filter(r=>!r.disabled&&!r.retired).length,''],['Last run OK',c('ok'),'ok'],['Warnings / canceled',c('warn'),'warn'],['Failed or no recent success',c('fail')+c('stale'),c('fail')?'err':c('stale')?'warn':'ok'],['Never run',c('never'),c('never')?'warn':''],['Size of last runs',fmtB(lastBytes),''],['Storage used',fmtB(R.total),'']]
-  .map(([l,n,k])=>`<div class="card ${k}"><div class="n">${n}</div>${l}</div>`).join('')
-  +`<div class="dnote">Flag jobs without a successful run in the last <select id="repDays">${[1,2,3,7,14].map(d=>`<option value="${d}" ${d==repDays?'selected':''}>${d} day${d>1?'s':''}</option>`).join('')}</select> &nbsp; ${nOld?`<label style="margin-left:6px"><input type="checkbox" id="repOld" ${repOld?'checked':''}> show old jobs (${nOld}) &mdash; ${R.hasCfg?'no longer in the configuration':'last run more than 90 days ago'}</label>`:''} &nbsp; <button id="repCsv">Export CSV</button>${cache.repErr&&cache.repErr.length?' <span style="color:#d03a3a">Could not read: '+esc(cache.repErr.join('; '))+'</span>':''}</div>`;
+ const lastBytes=vis0.filter(r=>!r.retired).reduce((s,r)=>s+(r.last?+r.last.jobbytes||0:0),0);
+ $('#summary').innerHTML=[['Backup jobs',vis0.filter(r=>!r.disabled&&!r.retired).length,'',''],['Last run OK',c('ok'),'ok','ok'],['Warnings / canceled',c('warn'),'warn','warn'],['Failed or no recent success',c('fail')+c('stale'),c('fail')?'err':c('stale')?'warn':'ok','failstale'],['Never run',c('never'),c('never')?'warn':'','never'],['Size of last runs',fmtB(lastBytes),'',''],['Storage used',fmtB(R.total),'','']]
+  .map(([l,n,k,f])=>`<div class="card ${k}${f?' clk':''}${f&&RF.report.res==f?' on':''}" ${f?`data-rfset="report|res|${f}" title="Click to filter the table (click again to clear)"`:''}><div class="n">${n}</div>${l}</div>`).join('')
+  +`<div class="dnote">Flag jobs without a successful run in the last <select id="repDays">${[1,2,3,7,14].map(d=>`<option value="${d}" ${d==repDays?'selected':''}>${d} day${d>1?'s':''}</option>`).join('')}</select> &nbsp; ${nOld?`<label style="margin-left:6px"><input type="checkbox" id="repOld" ${repOld?'checked':''}> show old jobs (${nOld}) &mdash; ${R.hasCfg?'no longer in the configuration':'last run more than 90 days ago'}</label>`:''} &nbsp; <button id="repCsv">Export CSV</button>${cache.repErr&&cache.repErr.length?' <span style="color:#d03a3a">Could not read: '+esc(cache.repErr.join('; '))+'</span>':''}</div>`
+  +`<div class="dnote fbar"><b>Filter</b> ${rfSel('report','res','Result ',RES_OPTS)}${rfSel('report','client','Client ',uniq(vis0.map(r=>r.client)))}${rfSel('report','fs','FileSet ',uniq(vis0.map(r=>r.fs)))}${rfSel('report','pool','Pool ',uniq(vis0.map(r=>r.pool)))}${rfSel('report','level','Last level ',uniq(vis0.map(r=>r.last?(LV[r.last.level]||r.last.level):'')))}${rfActive('report')?'<button data-rfclear="report">Clear filter</button>':''}<span>${vis.length} of ${vis0.length} jobs${($('#filter').value||'').trim()?' &mdash; text: &quot;'+esc($('#filter').value.trim())+'&quot; (top right box)':''}</span></div>`;
+ $('#sCount').textContent=vis.length+' of '+vis0.length+' job(s)';
  const mxDur=Math.max(1,...vis.map(r=>repKey(r,'dur')/1000)),tr=sortRows(vis,repSort,repKey).map(r=>{const l=r.last,sz=l?fmtB(l.jobbytes):'';
   const P=r.paths.inc,n=Math.max(1,P.length),rs=n>1?` rowspan="${n}"`:'',cls=sel&&sel._rep&&sel.name==r.name?'sel':'';
   const pc=i=>`<td style="font-family:Consolas,monospace;white-space:normal">${P[i]!=null?esc(P[i]):''}</td>`;
@@ -529,7 +570,7 @@ function reportRender(){
  const mtr=Object.keys(R.mt).map(k=>`<tr><td>${esc(k)}</td><td class="r">${R.mt[k].n}</td><td class="r"><b>${fmtB(R.mt[k].bytes)}</b></td></tr>`).join('');
  const dev=(cache.storages||[]).filter(s=>+s.capacity>0).map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.type||'')}</td><td class="r"><b>${fmtB(s.used)}</b></td><td class="r">${fmtB(s.capacity)}</td><td>${bar(+s.used,+s.capacity)}</td></tr>`).join('');
  $('#tablewrap').innerHTML=`<div style="padding:8px 10px"><h3 style="margin:2px 0 6px">Backup jobs <span style="font-weight:normal;font-size:11px;color:#7a889b">&mdash; click a job to see all saved paths and its last runs</span></h3>
- <table class="rzt"><thead><tr>${th_(repSort,"name","Job")}${th_(repSort,"paths","Saved paths")}${th_(repSort,"client","Client")}${th_(repSort,"hl","Last run result")}${th_(repSort,"last","Last run")}${th_(repSort,"level","Level")}${th_(repSort,"size","Size")}${th_(repSort,"files","Files")}${th_(repSort,"dur","Duration")}${th_(repSort,"ok","Last success")}<th>Last 10 runs</th></tr></thead><tbody>${tr||'<tr><td colspan="11">No backup jobs found.</td></tr>'}</tbody></table>
+ <table class="rzt"><thead><tr>${th_(repSort,"name","Job")}${th_(repSort,"paths","Saved paths")}${th_(repSort,"client","Client")}${th_(repSort,"hl","Last run result")}${th_(repSort,"last","Last run")}${th_(repSort,"level","Level")}${th_(repSort,"size","Size")}${th_(repSort,"files","Files")}${th_(repSort,"dur","Duration")}${th_(repSort,"ok","Last success")}<th>Last 10 runs</th></tr></thead><tbody>${tr||`<tr><td colspan="11">${vis0.length?'No job matches the filter.':'No backup jobs found.'}</td></tr>`}</tbody></table>
  <h3 style="margin:18px 0 6px">Storage used <span style="font-weight:normal;font-size:11px;color:#7a889b">&mdash; ${fmtB(R.total)} in ${R.nvol} volumes (from the volume catalog)</span></h3>
  <table class="rzt"><thead><tr><th>Pool</th><th class="r">Volumes</th><th class="r">Full</th><th class="r">Used</th><th class="r">Purged (reusable)</th><th class="r">Limit (max volumes &times; max size)</th><th>Usage</th></tr></thead><tbody>${ptr||'<tr><td colspan="7">No volumes found.</td></tr>'}</tbody></table>
  <div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:14px"><div><b>By media type</b><table class="rzt" style="margin-top:4px;width:auto"><thead><tr><th>Media type</th><th class="r">Volumes</th><th class="r">Used</th></tr></thead><tbody>${mtr}</tbody></table></div>
@@ -548,22 +589,55 @@ function sortRows(rows,s,keyf){if(!s)return rows;return rows.slice().sort((a,b)=
 function hookSort(getS,setS,redraw){document.querySelectorAll('#tablewrap th[data-sk]').forEach(th=>th.onclick=()=>{const k=th.dataset.sk,s=getS();setS(s&&s.k==k?(s.d>0?{k,d:-1}:null):{k,d:1});redraw()})}
 const th_=(s,k,l,c)=>`<th data-sk="${k}" class="${c||''}" style="cursor:pointer;user-select:none" title="Click to sort">${l}${sortArrow(s,k)}</th>`;
 const repKey=(r,k)=>{const l=r.last,t=x=>x&&validT(x)?T0(x).getTime():0;return k=='name'?r.name:k=='client'?r.client||'':k=='hl'?RSEV[r.hl]:k=='last'?t(l&&l.starttime):k=='level'?l?(LV[l.level]||l.level):'':k=='size'?l?+l.jobbytes||0:0:k=='files'?l?+l.jobfiles||0:0:k=='dur'?l?t(l.endtime)-t(l.starttime):0:k=='ok'?t(r.ok&&r.ok.starttime):k=='paths'?(r.paths.inc[0]||'\uffff').toLowerCase():''};
-const pthKey=(x,k)=>k=='when'||k=='ok'?(validT(x[k])?T0(x[k]).getTime():0):String(x[k]||'');
 function pathsRows(){
  const R=repBuild(),rows=[];
  R.rows.filter(r=>!r.retired).forEach(r=>{
   const l=r.last,when=l?l.starttime:'',res=r.running?'Running':l?((ST_B[l.jobstatus]||[])[1]||l.jobstatus):'never run',ok=r.ok?r.ok.starttime:'';
-  const add=(path,kind)=>rows.push({path,kind,fs:r.fs||'',job:r.name,client:r.client||'',when,res,ok,rc:RCLS[r.hl]||'',bytes:l?+l.jobbytes||0:0});
-  r.paths.inc.forEach(x=>add(x,'Include'));r.paths.exc.forEach(x=>add(x,'Exclude'));});
+  const dur=l&&validT(l.starttime)&&validT(l.endtime)?Math.round((T0(l.endtime)-T0(l.starttime))/1000):0;
+  const add=(f,blk,kind)=>{const o=kind=='Include'?fsOpts(blk):{opt:'',pat:[]};rows.push({path:f.v,plugin:f.plugin,kind,fs:r.fs||'',opt:o.opt,pat:o.pat,job:r.name,client:r.client||'',sched:r.sched,pool:r.pool,storage:r.storage,level:l?(LV[l.level]||l.level):'',
+   when,res,ok,rc:RCLS[r.hl]||'',hl:r.hl,disabled:r.disabled,bytes:l?+l.jobbytes||0:0,files:l?+l.jobfiles||0:0,dur,nfs:r.fsJobs.length,key:kind+'|'+f.v+'|'+r.name})};
+  if(r.fsi.inc.length||r.fsi.exc.length){r.fsi.inc.forEach(b=>b.files.forEach(f=>add(f,b,'Include')));r.fsi.exc.forEach(b=>b.files.forEach(f=>add(f,b,'Exclude')))}
+  else{r.paths.inc.forEach(x=>add({v:x},{opts:[]},'Include'));r.paths.exc.forEach(x=>add({v:x},{opts:[]},'Exclude'))}});
  return rows}
+const pthKey=(x,k)=>k=='when'||k=='ok'?(validT(x[k])?T0(x[k]).getTime():0):(k=='bytes'||k=='files')?+x[k]||0:String(x[k]||'');
+function pthMatch(x){const f=RF.paths,q=($('#filter').value||'').trim().toLowerCase();
+ if(f.kind&&x.kind!=f.kind)return false;if(f.fs&&x.fs!=f.fs)return false;if(f.client&&x.client!=f.client)return false;if(f.job&&x.job!=f.job)return false;if(f.pool&&x.pool!=f.pool)return false;
+ if(!resMatch(f.res,x.hl))return false;
+ return !q||(x.path+' '+x.job+' '+x.client+' '+x.fs+' '+x.sched+' '+x.pool+' '+x.storage+' '+x.opt+' '+x.pat.map(p=>p.t).join(' ')).toLowerCase().includes(q)}
+const patTxt=x=>!x.pat.length?'':'<br><span class="pat" title="'+qa(x.pat.map(p=>(p.ex?'exclude: ':'only: ')+p.t).join('\n'))+'">'+x.pat.slice(0,2).map(p=>(p.ex?'excl ':'only ')+esc(p.t.replace(/^(Wild|Regex) ?/i,'$1 '))).join(', ')+(x.pat.length>2?' +'+(x.pat.length-2)+' more':'')+'</span>';
 function pathsRender(){
- const all=pathsRows(),q=($('#filter').value||'').toLowerCase(),rows=sortRows(all.filter(x=>!q||(x.path+' '+x.job+' '+x.client+' '+x.fs).toLowerCase().includes(q)),pthSort,pthKey),sc=$('#tablewrap').scrollTop;
- const ni=all.filter(x=>x.kind=='Include').length,ne=all.filter(x=>x.kind=='Exclude').length;
- $('#summary').innerHTML=[['Included folders',ni,''],['Excluded folders',ne,ne?'warn':''],['Jobs',new Set(all.map(x=>x.job)).size,'']].map(([l,n,k])=>`<div class="card ${k}"><div class="n">${n}</div>${l}</div>`).join('')+'<div class="dnote"><button id="pthCsv">Export CSV</button></div>';
- $('#tablewrap').innerHTML=`<div style="padding:8px 10px"><table class="rzt"><thead><tr>${th_(pthSort,"path","Folder / path")}${th_(pthSort,"kind","Type")}${th_(pthSort,"fs","FileSet")}${th_(pthSort,"when","Last backup run")}${th_(pthSort,"res","Last result")}${th_(pthSort,"ok","Last success")}${th_(pthSort,"job","Job")}${th_(pthSort,"client","Client")}</tr></thead><tbody>${rows.map(x=>`<tr><td style="font-family:Consolas,monospace;white-space:normal">${esc(x.path)}</td><td>${x.kind=='Exclude'?'<span style="color:#c0392b"><b>Excluded</b></span>':x.kind}</td><td>${esc(x.fs)}</td><td>${esc(x.when)}${x.when&&validT(x.when)?' <span style="color:#7a889b">('+ago((Date.now()-T0(x.when))/1000)+')</span>':''}</td><td><span class="st ${x.rc}"><i class="dot"></i>${esc(x.res)}</span></td><td>${esc(x.ok)||'<span style="color:#d03a3a">never</span>'}</td><td><b>${esc(x.job)}</b></td><td>${esc(x.client)}</td></tr>`).join('')||'<tr><td colspan="8">No FileSet paths found in the configuration.</td></tr>'}</tbody></table></div>`;
+ const all=pathsRows(),rows=sortRows(all.filter(pthMatch),pthSort,pthKey),sc=$('#tablewrap').scrollTop;
+ const inc=all.filter(x=>x.kind=='Include'),ne=all.filter(x=>x.kind=='Exclude').length,bad=inc.filter(x=>RES_PROBLEM.includes(x.hl)).length;
+ const cd=(l,n,k,f,v)=>`<div class="card ${k||''}${f?' clk':''}${f&&RF.paths[f]==v?' on':''}" ${f?`data-rfset="paths|${f}|${v}" title="Click to filter the table (click again to clear)"`:''}><div class="n">${n}</div>${l}</div>`;
+ $('#summary').innerHTML=cd('Included folders',inc.length,'','kind','Include')+cd('Excluded folders',ne,ne?'warn':'','kind','Exclude')+cd('FileSets',new Set(all.map(x=>x.fs).filter(Boolean)).size)+cd('Jobs',new Set(all.map(x=>x.job)).size)+cd('Clients',new Set(all.map(x=>x.client).filter(Boolean)).size)
+  +cd('Folders with problems',bad,bad?'err':'ok','res','problems')+cd('Total size of last runs',fmtB(Object.values(Object.fromEntries(inc.map(x=>[x.job,x.bytes]))).reduce((a,b)=>a+b,0)))
+  +'<div class="dnote"><button id="pthCsv">Export CSV</button> &nbsp;<span style="color:#7a889b">Size / files / duration are values of the whole job run, not of the single folder (Bareos does not report them per folder).</span></div>'
+  +`<div class="dnote fbar"><b>Filter</b> ${rfSel('paths','kind','Type ',[['Include','Included'],['Exclude','Excluded']])}${rfSel('paths','fs','FileSet ',uniq(all.map(x=>x.fs)))}${rfSel('paths','job','Job ',uniq(all.map(x=>x.job)))}${rfSel('paths','client','Client ',uniq(all.map(x=>x.client)))}${rfSel('paths','pool','Pool ',uniq(all.map(x=>x.pool)))}${rfSel('paths','res','Result ',RES_OPTS)}${rfActive('paths')?'<button data-rfclear="paths">Clear filter</button>':''}<span>${rows.length} of ${all.length} folders${($('#filter').value||'').trim()?' &mdash; text: &quot;'+esc($('#filter').value.trim())+'&quot; (top right box)':''}</span></div>`;
+ const mxB=Math.max(1,...rows.map(x=>x.bytes));
+ $('#tablewrap').innerHTML=`<div style="padding:8px 10px"><table class="rzt"><thead><tr>${th_(pthSort,"path","Folder / path")}${th_(pthSort,"kind","Type")}${th_(pthSort,"opt","Options / patterns")}${th_(pthSort,"fs","FileSet")}${th_(pthSort,"job","Job")}${th_(pthSort,"client","Client")}${th_(pthSort,"sched","Schedule")}${th_(pthSort,"pool","Pool")}${th_(pthSort,"when","Last backup run")}${th_(pthSort,"res","Last result")}${th_(pthSort,"ok","Last success")}${th_(pthSort,"bytes","Size (job)")}${th_(pthSort,"files","Files (job)")}</tr></thead><tbody>${rows.map(x=>`<tr data-pk="${qa(x.key)}" class="${sel&&sel._pth&&sel._pth.key==x.key?'sel':''}"><td style="font-family:Consolas,monospace;white-space:normal">${esc(x.path)}${x.plugin?' <span class="chip">plugin</span>':''}</td><td>${x.kind=='Exclude'?'<span style="color:#c0392b"><b>Excluded</b></span>':'Included'}</td><td>${esc(x.opt)}${patTxt(x)}</td><td>${esc(x.fs)}${x.nfs>1?' <span class="pat" title="used by '+x.nfs+' jobs">&times;'+x.nfs+'</span>':''}</td><td><b>${esc(x.job)}</b>${x.disabled?' <span class="chip">disabled</span>':''}</td><td>${esc(x.client)}</td><td>${esc(x.sched)}</td><td>${esc(x.pool)}</td><td>${esc(x.when)}${x.when&&validT(x.when)?' <span style="color:#7a889b">('+ago((Date.now()-T0(x.when))/1000)+')</span>':''}</td><td><span class="st ${x.rc}"><i class="dot"></i>${esc(x.res)}</span></td><td>${esc(x.ok)||'<span style="color:#d03a3a">never</span>'}</td><td class="r">${x.bytes?fmtB(x.bytes):''}</td><td class="r">${x.files?x.files.toLocaleString('de-DE'):''}</td></tr>`).join('')||`<tr><td colspan="13">${all.length?'No folder matches the filter.':'No FileSet paths found in the configuration.'}</td></tr>`}</tbody></table></div>`;
  $('#tablewrap').scrollTop=sc;hookSort(()=>pthSort,s=>pthSort=s,pathsRender);
- const b=$('#pthCsv');if(b)b.onclick=()=>{const qq=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=[['Path','Type','FileSet','Last backup run','Last result','Last success','Job','Client'].map(qq).join(';')].concat(rows.map(x=>[x.path,x.kind,x.fs,x.when,x.res,x.ok,x.job,x.client].map(qq).join(';')));
+ $('#tablewrap').onclick=e=>{const t=e.target.closest('tr[data-pk]');if(!t||view!='paths')return;const x=all.find(y=>y.key==t.dataset.pk);if(x){sel={name:x.job,client:x.client,_pth:x,_k:x.key};pathsRender();detail()}};
+ const b=$('#pthCsv');if(b)b.onclick=()=>{const qq=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',L=[['Path','Type','Options','Patterns','FileSet','Jobs using FileSet','Job','Client','Schedule','Pool','Storage','Level','Last backup run','Last result','Last success','Job size (bytes)','Job files','Job duration (s)'].map(qq).join(';')].concat(rows.map(x=>[x.path,x.kind,x.opt,x.pat.map(p=>(p.ex?'exclude ':'only ')+p.t).join(' | '),x.fs,x.nfs,x.job,x.client,x.sched,x.pool,x.storage,x.level,x.when,x.res,x.ok,x.bytes,x.files,x.dur].map(qq).join(';')));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='bareos-fileset-folders.csv';document.body.appendChild(a);a.click();a.remove()}}
+function pthDetail(){
+ $('#tabs').innerHTML='<span class="sel">Folder details</span>';
+ const x=sel&&sel._pth;if(!x){$('#dbody').textContent='Select a folder above to see its options, the whole FileSet, the jobs that use it and the last runs.';return}
+ const R=repBuild(),r=R.rows.find(q=>q.name==x.job),fsb=(cache['config/all']||[]).find(b=>b.type=='FileSet'&&b.name==x.fs),fsText=fsb?fsb.text:'';
+ const pre=a=>'<pre style="margin:2px 0;font:12px Consolas,monospace;white-space:pre-wrap">'+a.map(esc).join('\n')+'</pre>';
+ const kv=(k,v)=>v?`<tr><td>${k}</td><td>${v}</td></tr>`:'';
+ const mi=r?r.fsi.misc:{};
+ const incAll=r?[].concat(...r.fsi.inc.map(b=>b.files.map(f=>f.v))):[],excAll=r?[].concat(...r.fsi.exc.map(b=>b.files.map(f=>f.v))):[];
+ const using=R.rows.filter(q=>x.fs&&q.fs==x.fs&&!q.retired).map(q=>`<tr><td><b>${esc(q.name)}</b></td><td>${esc(q.client||'')}</td><td><span class="st ${RCLS[q.hl]}"><i class="dot"></i>${esc(RLBL(q))}</span></td></tr>`).join('');
+ const runs=r?r.hist.map(j=>`<tr><td>${j.jobid}</td><td>${esc(j.starttime)}</td><td>${esc(LV[j.level]||j.level)}</td><td>${stH(j.jobstatus)}</td><td class="r">${fmtB(j.jobbytes)}</td><td class="r">${(+j.jobfiles||0).toLocaleString('de-DE')}</td><td>${durTxt(j)}</td></tr>`).join(''):'';
+ $('#dbody').innerHTML=`<div style="display:flex;gap:26px;flex-wrap:wrap">
+ <div style="flex:1;min-width:330px"><b style="font-family:Consolas,monospace">${esc(x.path)}</b> <span style="color:#7a889b">(${x.kind=='Exclude'?'excluded':'included'}${x.plugin?', plugin':''})</span>
+  <table class="kv" style="margin-top:6px">${kv('FileSet',esc(x.fs)+(x.nfs>1?' <span class="pat">(used by '+x.nfs+' jobs)</span>':''))}${kv('Options',esc(x.opt)||'<span class="pat">none set (client defaults)</span>')}${kv('Patterns',x.pat.length?pre(x.pat.map(p=>(p.ex?'exclude ':'only ')+p.t)):'')}
+  ${kv('Job',esc(x.job)+(r&&r.jobdefs?' <span class="pat">(JobDefs '+esc(r.jobdefs)+')</span>':''))}${kv('Client',esc(x.client))}${kv('Schedule',esc(x.sched)||'<span class="pat">none (run by hand)</span>')}${kv('Pool',esc(x.pool))}${kv('Storage',esc(x.storage))}
+  ${kv('Enable VSS',esc(mi.enablevss||''))}${kv('Ignore FileSet changes',esc(mi.ignorefilesetchanges||''))}${kv('Description',esc(mi.description||''))}</table></div>
+ <div style="flex:1.3;min-width:380px"><b>All folders in this FileSet</b>${incAll.length?`<h4 style="margin:6px 0 2px">Included (${incAll.length})</h4>`+pre(incAll):''}${excAll.length?`<h4 style="margin:6px 0 2px">Excluded (${excAll.length})</h4>`+pre(excAll):''}
+  ${using?`<h4 style="margin:8px 0 2px">Jobs using this FileSet</h4><table class="rzt"><thead><tr><th>Job</th><th>Client</th><th>Last result</th></tr></thead><tbody>${using}</tbody></table>`:''}</div>
+ <div style="flex:2;min-width:460px"><b>Last runs of ${esc(x.job)}</b><table class="rzt" style="margin-top:4px"><thead><tr><th>ID</th><th>Started</th><th>Level</th><th>Result</th><th class="r">Size</th><th class="r">Files</th><th>Duration</th></tr></thead><tbody>${runs||'<tr><td colspan="7">No runs yet.</td></tr>'}</tbody></table>
+  ${fsText?`<details style="margin-top:8px"><summary style="cursor:pointer">FileSet definition</summary><pre style="font:12px Consolas,monospace;white-space:pre-wrap;margin:4px 0">${esc(fsText)}</pre></details>`:''}</div></div>`}
 function repCsv(rows){
  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',head=['Job','Client','Result','Last run','Level','Size (bytes)','Files','Duration (s)','Last success','FileSet','Saved paths','Excluded paths'];
  const lines=[head.map(q).join(';')].concat(rows.map(r=>{const l=r.last;return [r.name,r.client,RLBL(r),l?l.starttime:'',l?(LV[l.level]||l.level):'',l?l.jobbytes:'',l?l.jobfiles:'',l&&validT(l.endtime)&&validT(l.starttime)?Math.round((T0(l.endtime)-T0(l.starttime))/1000):'',r.ok?r.ok.starttime:'',r.fs,r.paths.inc.join(' | '),r.paths.exc.join(' | ')].map(q).join(';')}));
@@ -1101,8 +1175,10 @@ function toggleTarget(){
  if(view=='cfg_jobs'||(view=='cfg_all'&&sel.type=='Job'))return {type:'job',name:sel.name};
  if(sel.jobid||view=='filesets'||view=='jobdefs')return sel.jobid?{type:'job',name:sel.name}:null;
  return null}
+['bEnable','bDisable'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('mouseenter',()=>{const t=toggleTarget(),w=t?t.type+' "'+t.name+'"':'the selected job, client or schedule',on=id=='bEnable';
+ e.title=on?'Enable '+w+': the director may start it again (runtime switch, not written to the configuration).':'Disable '+w+': the director starts no new runs of it (scheduled or by hand) until it is enabled again. A run that is already in progress is NOT stopped - use Cancel for that.'})});
 async function doToggle(on){const t=toggleTarget();if(!t)return;
- if(!confirm((on?'Enable ':'Disable ')+t.type+' "'+t.name+'"?\n\nThis is a runtime switch in the director (bconsole '+(on?'enable':'disable')+'); it is not written to the configuration files.'))return;
+ if(!confirm((on?'Enable ':'Disable ')+t.type+' "'+t.name+'"?\n\n'+(on?'The director may start it again.':'The director will start no new runs of it (scheduled or manual) until it is enabled again. A run that is already in progress keeps running - use Cancel to stop it.')+'\n\nThis switches the '+t.type+' definition, not just the row you selected. It is a runtime switch in the director (bconsole '+(on?'enable':'disable')+'); it is not written to the configuration files and can be lost when the director restarts or reloads. For a permanent change set "Enabled = no" in the configuration.'))return;
  const r=await postJ('toggle',Object.assign({on},t));
  if(r.ok)toast((on?'Enabled ':'Disabled ')+t.type+' '+t.name,'ok');else toast('Failed: '+(r.error||r.output||''),'err');setTimeout(()=>{try{load()}catch(e){}},400)}
 let VB=null;

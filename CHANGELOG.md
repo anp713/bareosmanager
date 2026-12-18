@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+- Reports: filter bars (result, client, FileSet, pool, level, folder type) plus the top-right text filter for Backup Report and FileSet Folders; summary cards are clickable filters.
+- FileSet Folders: options (compression, signature, one fs), include/exclude patterns, schedule, pool, storage, job size and files, shared-FileSet count, detail panel with the whole FileSet, jobs using it and last runs; extended CSV.
+- Enable / Disable buttons explain themselves (tooltip, confirmation text).
+
 ## 1.5.0
 - Tape library wizard: scan for changers and drives, preview and create SD Autochanger/Device files and the director Storage; follow-ups update slots, label barcodes, restart SD. New options --sd-config-dir, --sd-test, --sd-restart. Unit: PrivateDevices=false, group tape.
 
