@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.5
+- Scheduler: the Job column now shows real job names. The `Scheduler Jobs` section of `status scheduler` is read and every preview run is expanded to one row per job; Level comes from the schedule override, Type/Priority from the job config (JobDefs fallback).
+
+## 1.6.4
+- Scheduler view: tolerant parser for `status scheduler` (seconds in the time, 2/4-digit year, jobs without level); empty view explains why and can show the raw bconsole output.
+
 ## 1.6.3
 - Running jobs: new column "Average throughput" next to the current rate (storage daemon AveBytes/sec, or bytes / elapsed time); also in the job details and the NMC view.
 

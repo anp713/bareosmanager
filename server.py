@@ -20,7 +20,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "1.6.3"
+VERSION = "1.6.5"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -560,31 +560,109 @@ def devices_live():
     return DEV_CACHE["v"]
 
 
-SCHED_RE = re.compile(r"^\s*(\S+)\s+(\S+)\s+(\d+)\s+(\w{3}\s+\d{1,2}-\w{3}-\d{2,4}\s+\d{1,2}:\d{2})\s+(\S+)\s*(\S*)\s*$")
+SCHED_DATE = re.compile(r"\b(\w{3})\s+(\d{1,2})-(\w{3})-(\d{2,4})\s+(\d{1,2}:\d{2}(?::\d{2})?)\b")
+
+
+def _sched_dt(m):
+    for fmt in ("%d-%b-%y %H:%M:%S", "%d-%b-%y %H:%M", "%d-%b-%Y %H:%M:%S", "%d-%b-%Y %H:%M"):
+        try:
+            return datetime.strptime(f"{m.group(2)}-{m.group(3)}-{m.group(4)} {m.group(5)}", fmt)
+        except ValueError:
+            pass
+    return None
+
+
+def parse_sched_jobs(text):
+    """'Scheduler Jobs:' section -> {schedule: [jobs]} (schedule at column 0, jobs indented below it)."""
+    res, cur, on = {}, None, False
+    for line in text.splitlines():
+        low = line.strip().lower()
+        if low.startswith("scheduler jobs"):
+            on, cur = True, None
+            continue
+        if low.startswith("scheduler preview"):
+            on, cur = False, None
+            continue
+        if not on or not low or set(low) <= set("=-"):
+            continue
+        if low.startswith("schedule") and "jobs" in low and "trigger" in low:
+            continue
+        if line[:1].isspace():
+            if cur is not None:
+                res[cur].extend(line.split())
+        else:
+            toks = line.split()
+            cur = toks[0]
+            res.setdefault(cur, []).extend(toks[1:])
+    return res
+
+
+def _job_info(name, blocks, defs):
+    def val(txt, key):
+        m = re.search(r"(?im)^\s*" + key + r"\s*=\s*\"?([^\"\n#]+?)\"?\s*$", txt)
+        return m.group(1).strip() if m else ""
+    b = blocks.get(name)
+    if not b:
+        return {}
+    d = defs.get(val(b, "JobDefs"), "")
+    return {k: (val(b, k) or val(d, k)) for k in ("Type", "Level", "Priority")}
+
+
+def parse_scheduler(text, blocks=None, defs=None):
+    """Parse `status scheduler`. Two layouts: (a) classic lines 'Level Type Pri Scheduled Job Schedule';
+    (b) 'Scheduler Preview' lines 'Date Schedule Overrides' plus a 'Scheduler Jobs' section that maps
+    schedule -> jobs; then every run is expanded to one row per job."""
+    sj = parse_sched_jobs(text)
+    blocks, defs = blocks or {}, defs or {}
+    out, seen = [], set()
+    for line in text.splitlines():
+        m = SCHED_DATE.search(line)
+        if not m:
+            continue
+        left, right = line[:m.start()].split(), line[m.end():].split()
+        if not right:
+            continue
+        dt = _sched_dt(m)
+        if not dt:
+            continue
+        ds = dt.strftime("%Y-%m-%d %H:%M:%S")
+        if not left and sj:
+            sched, ov = right[0], " ".join(right[1:])
+            lv = re.search(r"Level=(\w+)", ov)
+            for job in sj.get(sched, []):
+                if (job, dt) in seen:
+                    continue
+                seen.add((job, dt))
+                inf = _job_info(job, blocks, defs)
+                out.append({"name": job, "level": lv.group(1) if lv else inf.get("Level", ""),
+                            "type": inf.get("Type", ""), "priority": _n(inf.get("Priority")),
+                            "schedule": sched, "date": ds})
+            continue
+        pri = int(left.pop()) if left and left[-1].isdigit() else 0
+        typ = left.pop() if left else ""
+        level = left.pop() if left else ""
+        job, sched = right[0], (right[1] if len(right) > 1 else "")
+        if (job, dt) in seen:
+            continue
+        seen.add((job, dt))
+        out.append({"name": job, "level": level, "type": typ, "priority": pri, "schedule": sched, "date": ds})
+    out.sort(key=lambda r: r["date"])
+    return out
 
 
 def scheduler():
     """`status scheduler` gives no JSON on some versions, so parse the text table."""
     p = _srun(shlex.split(CFG["bconsole"]), input="status scheduler days=14\nquit\n",
                        capture_output=True, text=True, timeout=60)
-    out = []
-    for line in p.stdout.splitlines():
-        m = SCHED_RE.match(line)
-        if not m:
-            continue
-        level, typ, pri, when, job, sched = m.groups()
-        when = re.sub(r"\s+", " ", when)
-        dt = None
-        for fmt in ("%a %d-%b-%y %H:%M", "%a %d-%b-%Y %H:%M"):
-            try:
-                dt = datetime.strptime(when, fmt)
-                break
-            except ValueError:
-                pass
-        if dt:
-            out.append({"name": job, "level": level, "type": typ, "priority": int(pri),
-                        "schedule": sched, "date": dt.strftime("%Y-%m-%d %H:%M:%S")})
-    return out
+    blocks, defs = {}, {}
+    try:
+        for bl in config_blocks("jobs"):
+            blocks[bl["name"]] = bl["text"]
+        for bl in config_blocks("jobdefs"):
+            defs[bl["name"]] = bl["text"]
+    except Exception:
+        pass
+    return parse_scheduler(p.stdout, blocks, defs)
 
 
 # ---------------------------------------------------------------- pools / volumes / storages: more detail
