@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.6
+- Scheduler: jobs with `Enabled = no` (and schedules with `Enabled = no`) are no longer listed.
+
 ## 1.6.5
 - Scheduler: the Job column now shows real job names. The `Scheduler Jobs` section of `status scheduler` is read and every preview run is expanded to one row per job; Level comes from the schedule override, Type/Priority from the job config (JobDefs fallback).
 

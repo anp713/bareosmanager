@@ -20,7 +20,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "1.6.5"
+VERSION = "1.6.6"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -605,10 +605,12 @@ def _job_info(name, blocks, defs):
     if not b:
         return {}
     d = defs.get(val(b, "JobDefs"), "")
-    return {k: (val(b, k) or val(d, k)) for k in ("Type", "Level", "Priority")}
+    r = {k: (val(b, k) or val(d, k)) for k in ("Type", "Level", "Priority", "Enabled")}
+    r["off"] = r["Enabled"].lower() in ("no", "false", "0", "off")
+    return r
 
 
-def parse_scheduler(text, blocks=None, defs=None):
+def parse_scheduler(text, blocks=None, defs=None, off_sched=()):
     """Parse `status scheduler`. Two layouts: (a) classic lines 'Level Type Pri Scheduled Job Schedule';
     (b) 'Scheduler Preview' lines 'Date Schedule Overrides' plus a 'Scheduler Jobs' section that maps
     schedule -> jobs; then every run is expanded to one row per job."""
@@ -629,11 +631,15 @@ def parse_scheduler(text, blocks=None, defs=None):
         if not left and sj:
             sched, ov = right[0], " ".join(right[1:])
             lv = re.search(r"Level=(\w+)", ov)
+            if sched in off_sched:
+                continue
             for job in sj.get(sched, []):
                 if (job, dt) in seen:
                     continue
-                seen.add((job, dt))
                 inf = _job_info(job, blocks, defs)
+                if inf.get("off"):
+                    continue
+                seen.add((job, dt))
                 out.append({"name": job, "level": lv.group(1) if lv else inf.get("Level", ""),
                             "type": inf.get("Type", ""), "priority": _n(inf.get("Priority")),
                             "schedule": sched, "date": ds})
@@ -642,7 +648,7 @@ def parse_scheduler(text, blocks=None, defs=None):
         typ = left.pop() if left else ""
         level = left.pop() if left else ""
         job, sched = right[0], (right[1] if len(right) > 1 else "")
-        if (job, dt) in seen:
+        if (job, dt) in seen or _job_info(job, blocks, defs).get("off"):
             continue
         seen.add((job, dt))
         out.append({"name": job, "level": level, "type": typ, "priority": pri, "schedule": sched, "date": ds})
@@ -654,15 +660,18 @@ def scheduler():
     """`status scheduler` gives no JSON on some versions, so parse the text table."""
     p = _srun(shlex.split(CFG["bconsole"]), input="status scheduler days=14\nquit\n",
                        capture_output=True, text=True, timeout=60)
-    blocks, defs = {}, {}
+    blocks, defs, off = {}, {}, set()
     try:
+        for bl in config_blocks("schedules"):
+            if re.search(r"(?im)^\s*Enabled\s*=\s*\"?(no|false|0)\b", bl["text"]):
+                off.add(bl["name"])
         for bl in config_blocks("jobs"):
             blocks[bl["name"]] = bl["text"]
         for bl in config_blocks("jobdefs"):
             defs[bl["name"]] = bl["text"]
     except Exception:
         pass
-    return parse_scheduler(p.stdout, blocks, defs)
+    return parse_scheduler(p.stdout, blocks, defs, off)
 
 
 # ---------------------------------------------------------------- pools / volumes / storages: more detail
