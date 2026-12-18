@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.1
+- Job History: the general job list only holds the newest 500 jobs of the whole catalog, so jobs with older runs could be missing. Picking a job in the filter now loads that job's full history (up to 500 runs) from the catalog, and the Job dropdown also lists jobs from the configuration that have no recent run.
+
 ## 1.7.0
 - Job History: filter bar with Job, Client, Type, Level and Period (24 h / 7 / 30 / 90 days); combines with the status cards and the top-right text box; "Clear filter" button and a count of shown jobs.
 

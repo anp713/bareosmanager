@@ -242,7 +242,7 @@ function recSummary(jobs){
  const fin=jobs.filter(j=>!active(j.jobstatus)),n=k=>fin.filter(j=>rcls(j.jobstatus)==k).length;
  const cards=[['all','All jobs',fin.length,''],['ok','Successful',n('ok'),'ok'],['warn','With warnings',n('warn'),'warn'],['fail','Failed',n('fail'),'err'],['cancel','Canceled',n('cancel'),''],['other','Other',n('other'),'']].filter(c=>c[0]!='other'||c[2]);
  const HD=[['','any time'],['1','last 24 h'],['7','last 7 days'],['30','last 30 days'],['90','last 90 days']];
- const bar=`<div class="dnote fbar" style="flex-basis:100%"><b>Filter</b> ${rfSel('hist','job','Job ',uniq(fin.map(j=>j.name)))}${rfSel('hist','client','Client ',uniq(fin.map(j=>j.client)))}${rfSel('hist','type','Type ',uniq(fin.map(j=>j.type||'B')).map(t=>[t,JTYPE[t]||t]))}${rfSel('hist','level','Level ',uniq(fin.map(j=>j.level)).map(l=>[l,LV[l]||l]))}<label>Period <select data-rf="hist.days" class="${RF.hist.days?'fc':''}">${HD.map(x=>`<option value="${x[0]}" ${RF.hist.days==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>${rfActive('hist')?'<button data-rfclear="hist">Clear filter</button>':''}<span id="hCount"></span></div>`;
+ const bar=`<div class="dnote fbar" style="flex-basis:100%"><b>Filter</b> ${rfSel('hist','job','Job ',uniq(fin.map(j=>j.name).concat(HN)))}${rfSel('hist','client','Client ',uniq(fin.map(j=>j.client)))}${rfSel('hist','type','Type ',uniq(fin.map(j=>j.type||'B')).map(t=>[t,JTYPE[t]||t]))}${rfSel('hist','level','Level ',uniq(fin.map(j=>j.level)).map(l=>[l,LV[l]||l]))}<label>Period <select data-rf="hist.days" class="${RF.hist.days?'fc':''}">${HD.map(x=>`<option value="${x[0]}" ${RF.hist.days==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>${rfActive('hist')?'<button data-rfclear="hist">Clear filter</button>':''}<span id="hCount"></span></div>`;
  $('#summary').innerHTML=cards.map(([k,l,c,cl])=>`<div class="card ${cl} ${recF==k?'act':''}" data-rf="${k}" style="cursor:pointer"><div class="n">${c}</div>${l}</div>`).join('')+bar;
  document.querySelectorAll('#summary .card[data-rf]').forEach(e=>e.onclick=()=>{recF=e.dataset.rf;recSummary(cache.jobs||[]);render()})}
 const srcOf=v=>v=='deps'?'config/all':(v=='report'||v=='paths')?'jobs':v.startsWith('cfg_')?'config/'+v.slice(4):(SRC[v]||v);
@@ -426,7 +426,8 @@ async function load(){
  buildNav();document.querySelectorAll('#nav .item').forEach(e=>e.classList.toggle('sel',e.dataset.v==view));
  try{
   const need=srcOf(view);
-  if(view=='reports'||view=='monitoring'||view=='recover'||view=='alerts'||view=='report'||view=='paths'){cache.jobs=await get('jobs')}
+  if(view=='reports'||view=='monitoring'||view=='recover'||view=='alerts'||view=='report'||view=='paths'){cache.jobs=await get('jobs');if(Object.keys(HX).length){const hv=new Set(cache.jobs.map(j=>String(j.jobid)));cache.jobs=cache.jobs.concat(Object.values(HX).filter(j=>!hv.has(String(j.jobid))))}
+   if(view=='recover'){if(!HN.length)try{HN=(await get('config/jobs')).filter(b=>b.type=='Job').map(b=>b.name)}catch(e){}if(RF.hist.job&&!HJ[RF.hist.job])histLoad(RF.hist.job)}}
   if(view=='volumes'){VP=await get('volumepage?'+new URLSearchParams({pool:VF.pool,status:VF.status,q:VF.q,limit:VF.limit}));cache.volumes=VP.rows}
   else if(need!='jobs')cache[need]=await get(need);
   if(view=='monitoring'){try{cache.messages=await get('messages');cache.msgErr=''}catch(e){cache.msgErr=e.message;cache.messages=cache.messages||[]}}
@@ -501,7 +502,13 @@ function rfSel(k,f,label,opts){        // opts: array of strings or [value,label
  const o=opts.map(x=>Array.isArray(x)?x:[x,x]);if(RF[k][f]&&!o.some(x=>x[0]==RF[k][f]))o.push([RF[k][f],RF[k][f]]);
  o.sort((a,b)=>f=='res'?0:String(a[1]).localeCompare(String(b[1]),undefined,{numeric:true}));
  return `<label>${label}<select data-rf="${k}.${f}" class="${RF[k][f]?'fc':''}"><option value="">all</option>${o.map(x=>`<option value="${qa(x[0])}" ${RF[k][f]==x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label>`}
-const rfGo=k=>k=='report'?reportRender():k=='hist'?(recSummary(cache.jobs||[]),render()):pathsRender();
+let HN=[];const HX={};const HJ={};   // job name -> true once its full history was merged into cache.jobs
+async function histLoad(name){
+ if(!name||HJ[name])return;HJ[name]='loading';
+ try{const rows=await get('jobhist/'+encodeURIComponent(name));const have=new Set((cache.jobs||[]).map(j=>String(j.jobid)));
+  const add=rows.filter(j=>!have.has(String(j.jobid)));if(add.length){add.forEach(j=>HX[j.jobid]=j);cache.jobs=(cache.jobs||[]).concat(add)}HJ[name]=true;
+  if(view=='recover'){recSummary(cache.jobs||[]);render()}}catch(e){delete HJ[name];toast('Could not load the history of '+name+': '+e.message)}}
+const rfGo=k=>{if(k=='hist')histLoad(RF.hist.job);return k=='report'?reportRender():k=='hist'?(recSummary(cache.jobs||[]),render()):pathsRender()};
 const rfActive=k=>Object.values(RF[k]).some(Boolean)||!!($('#filter').value||'').trim();
 const uniq=a=>[...new Set(a.filter(Boolean))];
 (function(){const sm=document.getElementById('summary');

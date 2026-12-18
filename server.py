@@ -20,7 +20,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "1.7.0"
+VERSION = "1.7.1"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -898,6 +898,27 @@ def volume_detail(name):
     r = bconsole([f'llist volume="{name}"'], timeout=60)
     rows = _flat_rows(r[0] if r else [])
     return next((x for x in rows if isinstance(x, dict) and x.get("volumename") == name), {})
+
+
+def job_history(name):
+    """Full history of ONE job. The general job list only holds the newest 500 jobs of all jobs together,
+    so a job that runs rarely (or a busy catalog) can be missing there."""
+    if not SAFE.match(name or ""):
+        raise ValueError("invalid job name")
+    if CFG["demo"]:
+        return [j for j in D["jobs"] if j["name"] == name]
+    r = bconsole([f'list jobs jobname="{name}" limit=500', f'llist jobs jobname="{name}" limit=500'], timeout=90)
+    lst = [x for x in _flat_rows(r[0] if r else []) if isinstance(x, dict)]
+    for x in _flat_rows(r[1] if len(r) > 1 else []):
+        if isinstance(x, dict):
+            for e in (x.get("realendtime"), x.get("endtime")):
+                if e and not str(e).startswith("0000"):
+                    ENDT[str(x.get("jobid"))] = e
+                    break
+    for j in lst:
+        if not j.get("endtime") and str(j.get("jobid")) in ENDT:
+            j["endtime"] = ENDT[str(j.get("jobid"))]
+    return lst
 
 
 def live(kind):
@@ -2834,6 +2855,12 @@ class H(BaseHTTPRequestHandler):
             if kind == "volumesummary":
                 try:
                     return self._send(200, volume_summary())
+                except Exception as e:
+                    return self._send(500, {"error": str(e)})
+            if kind.startswith("jobhist/"):
+                try:
+                    from urllib.parse import unquote
+                    return self._send(200, job_history(unquote(kind[8:])))
                 except Exception as e:
                     return self._send(500, {"error": str(e)})
             if kind.startswith("volume/"):
