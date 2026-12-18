@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.2
+- Job log tab: running jobs show the newest line first (click the order link to switch; the choice is remembered).
+
 ## 1.6.1
 - Failed config tests caused by the service user (catalog peer authentication, log/spool permissions) now come with a hint; README documents the pg_ident fix.
 

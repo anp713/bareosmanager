@@ -343,6 +343,7 @@ function msgHtml(jobid){
  const err=cache.msgErr?` <span style="color:#d03a3a">(could not read messages: ${esc(cache.msgErr)})</span>`:'';
  const body=m.slice(0,200).map(x=>`<div class="msg ${esc(x.severity||'')}"><span style="color:#7a889b">${esc(String(x.time||'').slice(5))}</span> &nbsp;<b>${esc(x.source||'bareos-dir')}</b> &nbsp;${esc(x.text||'')}</div>`).join('');
  return '<div style="color:#5a6b80;margin-bottom:4px">'+head+err+'</div>'+(body||`<div style="color:#7a889b">${total?'No messages for this job.':'No messages received yet. The director only reports messages that arrive while this console is running, plus the logs of the latest jobs.'}</div>`)}
+let logOrd='';try{logOrd=localStorage.getItem('logOrd')||''}catch(e){}
 function detail(){
  if(view=='report'){repDetail();return}
  if(view=='paths'){pthDetail();return}
@@ -373,7 +374,9 @@ function detail(){
  if(T[dtab]=='Log'){
   $('#dbody').innerHTML='Loading log...';const id=sel.jobid,tab=dtab;
   fetch('/api/joblog/'+id,{headers:{'X-Token':tokGet()}}).then(r=>r.json()).then(l=>{if(!sel||sel.jobid!=id||dtab!=tab)return;
-   $('#dbody').innerHTML='<pre style="margin:0;font:12px Consolas,monospace;white-space:pre-wrap">'+(Array.isArray(l)?(l.map(esc).join('\n')||'(empty log)'):esc(l.error||'unknown error'))+'</pre>'}).catch(e=>{$('#dbody').textContent='Error: '+e});
+   const ok=Array.isArray(l),nf=logOrd=='new'||(logOrd==''&&active(sel.jobstatus));   // running jobs: newest line first unless the user chose otherwise
+   $('#dbody').innerHTML=(ok?'<div style="margin-bottom:4px;color:#5a6b80">'+l.length+' lines &mdash; <a id="logTog" style="color:#1d6fb8;cursor:pointer" title="Click to change the order">'+(nf?'newest first &#9660;':'oldest first &#9650;')+'</a></div>':'')+'<pre style="margin:0;font:12px Consolas,monospace;white-space:pre-wrap">'+(ok?((nf?l.slice().reverse():l).map(esc).join('\n')||'(empty log)'):esc(l.error||'unknown error'))+'</pre>';
+   const tg=document.getElementById('logTog');if(tg)tg.onclick=()=>{logOrd=nf?'old':'new';try{localStorage.setItem('logOrd',logOrd)}catch(e){}detail()}}).catch(e=>{$('#dbody').textContent='Error: '+e});
   return}
  if(T[dtab]=='General'&&sel.jobid){
   if(isWait(sel.jobstatus)){const q=queueInfo(sel);
