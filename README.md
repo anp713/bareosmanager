@@ -71,7 +71,7 @@ Afterwards: `systemctl status bareosmanager`, `journalctl -u bareosmanager -f`.
 | `--allow-edit` | enable config editor, wizards, clone/delete, rollback and volume actions; needs `--token` |
 | `--config-dir`, `--dir-test` | director config directory (default `/etc/bareos/bareos-dir.d`) and the test command (`bareos-dir -t`) |
 | `--token`, `--operator-token`, `--viewer-token` | role tokens (env: `BAREOS_GUI_TOKEN`, `BAREOS_GUI_OPERATOR_TOKEN`, `BAREOS_GUI_VIEWER_TOKEN`) |
-| `--audit-file` | keep the audit log across restarts (the unit uses `/var/lib/bareosmanager/audit.log`) |
+| `--audit-file` | keep the audit log across restarts (the packaged unit uses `/var/lib/bareosmanager/audit.log`; with your own unit also set `StateDirectory=bareosmanager`, otherwise the directory does not exist and the file is silently not written. The file appears with the first logged action; reading pages is not logged) |
 | `--notify-webhook URL`, `--notify-mail ADDR` | alert on failed jobs (`--smtp-host`, `--mail-from`, `--notify-interval`) |
 | `--demo` | fake data |
 
