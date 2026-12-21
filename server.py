@@ -20,7 +20,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -1221,13 +1221,24 @@ def demo(kind):
         return out
     if kind == "scheduled":
         out = []
-        for i, c in enumerate(D["clients"]):
-            if c["enabled"]:
-                t = NOW.replace(hour=21, minute=0, second=0) + timedelta(days=0 if NOW.hour < 21 else 1, minutes=i * 5)
-                out.append({"name": "backup-" + c["name"], "level": "Full" if t.weekday() == 6 else "Incremental",
-                            "type": "Backup", "priority": 10, "schedule": "WeeklyCycle",
-                            "date": t.strftime("%Y-%m-%d %H:%M:%S")})
-        return out
+        for day in range(0, 15):
+            base = NOW.replace(hour=21, minute=0, second=0, microsecond=0) + timedelta(days=day)
+            if base < NOW:
+                continue
+            lvl = "Full" if base.weekday() == 6 else "Differential" if base.weekday() == 5 else "Incremental"
+            for i, c in enumerate(D["clients"]):
+                if c["enabled"]:
+                    t = base + timedelta(minutes=(i // 4) * 5)
+                    out.append({"name": "backup-" + c["name"], "level": lvl, "type": "Backup", "priority": 10,
+                                "schedule": "WeeklyCycle", "date": t.strftime("%Y-%m-%d %H:%M:%S")})
+            out.append({"name": "BackupCatalog", "level": "Full", "type": "Backup", "priority": 11,
+                        "schedule": "WeeklyCycleAfterBackup", "date": (base + timedelta(minutes=70)).strftime("%Y-%m-%d %H:%M:%S")})
+            if base.day == 1 or day == 3:
+                out.append({"name": "archive-finance", "level": "Full", "type": "Copy", "priority": 20,
+                            "schedule": "Monthly-Archive", "date": (base + timedelta(hours=2)).strftime("%Y-%m-%d %H:%M:%S")})
+            out.append({"name": "backup-srv-db01-log", "level": "Incremental", "type": "Backup", "priority": 5,
+                        "schedule": "Hourly-DB", "date": (base - timedelta(hours=9)).strftime("%Y-%m-%d %H:%M:%S")})
+        return [r for r in out if r["date"] >= NOW.strftime("%Y-%m-%d %H:%M:%S")]
     if kind in ("pools", "volumes", "storages"):
         enrich_volumes(D["volumes"], D["pools"])
         if kind == "pools":

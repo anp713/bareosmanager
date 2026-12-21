@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0
+- Scheduler redesigned: summary cards (runs, jobs, schedules, Full/Differential/Incremental, busiest hour, next run), four tabs - Agenda (grouped by day and start time, coloured level chips), Load (job starts per hour/day as a stacked chart plus the busiest slots), By schedule (jobs, runs, next run, level sequence) and the classic Table; filters for period (24 h to 14 days), level, schedule, type and job; the top-right box searches jobs and schedules; the raw bconsole output button stays in the empty state.
+- Richer demo scheduler data (14 days, several schedules).
+
 ## 2.2.0
 - Storage Report moved from Storage to the Reports section.
 - New report Reports → Jobs without data: successful runs that saved 0 bytes, per job (empty runs, share, last empty run, last run with data) and as a run list; filters for period, job, client and level.

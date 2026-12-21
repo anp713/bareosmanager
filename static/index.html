@@ -70,6 +70,7 @@ body.bareos #tabs span.sel{border-top:2px solid #e8731a}
 .an{padding:8px 14px 20px}.an h4{margin:14px 0 6px}.ancards{display:flex;flex-wrap:wrap;gap:8px}.angrid{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:18px}@media(max-width:1200px){.angrid{grid-template-columns:1fr}}.anch{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid #c9d3df}.anc{flex:1;height:100%;display:flex;align-items:flex-end}.anc i{display:block;width:100%;min-height:0;border-radius:1px 1px 0 0}.anax{display:flex;justify-content:space-between;font-size:10px;color:#5a6b80}.anleg{font-weight:400;font-size:10px;color:#5a6b80;margin-left:8px}.anleg i{display:inline-block;width:9px;height:9px;margin:0 3px 0 6px;vertical-align:-1px}.anhm{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2px;align-items:center;font-size:10px;color:#5a6b80}.anhm i{height:14px;border-radius:2px}.anhm b{font-weight:400;text-align:center}.angrid3{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:6px}@media(max-width:1200px){.angrid3{grid-template-columns:1fr 1fr}}.antop div{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;border-bottom:1px solid #eef1f5}.antop i{color:#8896a6;font-size:12px}.anins div{padding:5px 10px;margin:3px 0;border-left:4px solid #8896a6;background:#f4f8fc;font-size:12px}.anins .err{border-color:#d03a3a;background:#fdf1f1}.anins .warn{border-color:#e0a21a;background:#fff8e8}.anins .ok{border-color:#2e9e5b;background:#eef9f2}.antab{width:100%}.antab th{cursor:pointer;white-space:nowrap}.antab tbody tr{cursor:pointer}.antab tbody tr:hover{background:#eaf2fb}
 .alt{font-weight:400;opacity:.62;font-size:.88em;margin-left:3px}.termsel{font-size:11px;margin-left:10px;color:#fff}.termsel select{font-size:11px}
 .rzt tr.clk{cursor:pointer}.rzt tr.clk:hover{background:#eaf2fb}
+.sch-wrap{padding:6px 14px 24px}.sday h3{margin:16px 0 4px;font-size:14px;border-bottom:2px solid #c9d3df;padding-bottom:3px}.sday h3 span{font-weight:400;font-size:11px;color:#5a6b80;margin-left:10px}.sgr{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #eef1f5}.sgr:hover{background:#f4f8fc}.sgr>b{flex:0 0 46px;font-size:13px;font-variant-numeric:tabular-nums}.scnt{flex:0 0 24px;text-align:center;font-size:11px;color:#fff;background:#8896a6;border-radius:9px;padding:1px 0;margin-top:1px}.schips{display:flex;flex-wrap:wrap;gap:4px}.schip{display:inline-flex;align-items:center;gap:5px;border:1px solid;border-left-width:4px;border-radius:3px;padding:1px 7px 1px 5px;font-size:12px;background:#fff}.schip i{display:none}.schip small{color:#7a889b;font-size:10px}.scd{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 6px;vertical-align:-1px}.scTabs button{margin-right:2px}.scTabs button.on{background:#e87722;color:#fff;border-color:#e87722}.anch.sch{height:150px}.sload h3{margin:6px 0}
 .dnote{width:100%;color:#4a5a6e;font-size:11px}.fbar{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.fbar label{white-space:nowrap}.fbar select{margin-left:3px;max-width:200px}.fbar .fc{color:#1d6fb8}.card.clk{cursor:pointer}.card.clk:hover{filter:brightness(.97)}.card.clk.on{outline:2px solid #1d6fb8}.kv td{padding:1px 10px 1px 0;vertical-align:top}.kv td:first-child{color:#7a889b;white-space:nowrap}.pat{color:#7a889b;font-size:11px}.dnote b.e{color:var(--err)}.dnote b.w{color:#9a6b00}
 .cetabs{display:flex;gap:2px;align-items:flex-end;border-bottom:1px solid #c8cfd9;margin-bottom:8px}.cetabs span[data-t]{padding:5px 14px;cursor:pointer;border:1px solid transparent;border-bottom:none;color:#5a6b80;border-radius:3px 3px 0 0}.cetabs span.on{background:#fff;border-color:#c8cfd9;color:#1d2b3a;font-weight:600;margin-bottom:-1px}.cefile{font:11px Consolas,monospace;color:#7a889b;padding:0 4px 6px}
 .cesec{margin:14px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a889b;border-bottom:1px solid #e1e6ed;padding-bottom:2px}.cesec small{text-transform:none;letter-spacing:0}
@@ -393,8 +394,9 @@ async function load(){
   buildNav(bad);document.querySelectorAll('#nav .item').forEach(e=>e.classList.toggle('sel',e.dataset.v==view));
   $('#sRun').textContent='Running: '+jobs.filter(j=>j.jobstatus=='R').length;
   $('#sLast').textContent='Updated '+new Date().toLocaleTimeString();
-  $('#content').classList.toggle('nodetail',view=='reports'||view=='analytics'||view=='storagereport'||view=='nodata');
+  $('#content').classList.toggle('nodetail',view=='reports'||view=='analytics'||view=='storagereport'||view=='nodata'||view=='scheduled');
   if(view=='reports')return reports(jobs);
+  if(view=='scheduled'){try{cache.scheduled=await get('scheduled')}catch(e){cache.scheduled=[];cache.schedErr=e.message}$('#sCount').textContent='';schRender();return}
   if(view=='nodata'){$('#sCount').textContent='';ndRender();return}
   if(view=='storagereport'){await srLoad();$('#sCount').textContent='';srRender();return}
   if(view=='analytics'){$('#sCount').textContent='';anRender();return}
@@ -417,7 +419,7 @@ function applyTerm(keep){
  if(!keep)load()}
 function reload(){load()}
 $('#bRefresh').onclick=load;$('#bTime').value=TFMT;$('#bTime').onchange=e=>{TFMT=e.target.value;try{localStorage.setItem('tfmt',TFMT)}catch(x){};applyTimes()};
-$('#bTerm').onchange=e=>{TERM=e.target.value;applyTerm(true);sortK=null;load()};$('#filter').oninput=()=>view=='nodata'?ndRender():view=='storagereport'?srRender():view=='analytics'?anRender():view=='timeline'?tlRender():view=='deps'?depsRender():view=='paths'?pathsRender():view=='report'?reportRender():render();
+$('#bTerm').onchange=e=>{TERM=e.target.value;applyTerm(true);sortK=null;load()};$('#filter').oninput=()=>view=='scheduled'?schRender():view=='nodata'?ndRender():view=='storagereport'?srRender():view=='analytics'?anRender():view=='timeline'?tlRender():view=='deps'?depsRender():view=='paths'?pathsRender():view=='report'?reportRender():render();
 $('#bStart').onclick=()=>openRun(jobName());$('#bRerun').onclick=()=>openRun('',sel.jobid);
 $('#bLabel').onclick=()=>openVol(null);$('#bBulk').onclick=()=>openBulk();$('#bRestore').onclick=()=>openRestore();$('#bNewJob').onclick=()=>openJob();$('#bNewRes').onclick=()=>{const t=CFGNEW[view];if(t)openRes(t)};
 $('#bCancel').onclick=async()=>{if(confirm('Cancel job #'+sel.jobid+'?')){await post('cancel',sel.jobid);setTimeout(load,500)}};
@@ -452,8 +454,8 @@ function fsOpts(blk){            // options of one Include block: short text + p
  const a=[];if(kv.compression)a.push(kv.compression);if(kv.signature)a.push(kv.signature);if(yes_(kv.onefs))a.push('one fs');if(kv.onefs&&!yes_(kv.onefs))a.push('crosses mounts');
  if(yes_(kv.sparse))a.push('sparse');if(yes_(kv.aclsupport))a.push('ACL');if(yes_(kv.xattrsupport))a.push('xattr');if(yes_(kv.hardlinks))a.push('hardlinks');if(yes_(kv.mtimeonly))a.push('mtime only');if(kv.verify)a.push('verify');
  return {opt:a.join(', '),pat}}
-const RF={report:{res:'',client:'',fs:'',level:'',pool:''},paths:{kind:'',fs:'',client:'',job:'',res:'',pool:''},hist:{job:'',client:'',level:'',type:'',days:''},stor:{pool:'',media:'',storage:'',status:''},nd:{job:'',client:'',level:''}};
-try{['report','paths','hist','stor','nd'].forEach(k=>Object.assign(RF[k],JSON.parse(localStorage.getItem('rf_'+k)||'{}')))}catch(e){}
+const RF={report:{res:'',client:'',fs:'',level:'',pool:''},paths:{kind:'',fs:'',client:'',job:'',res:'',pool:''},hist:{job:'',client:'',level:'',type:'',days:''},stor:{pool:'',media:'',storage:'',status:''},nd:{job:'',client:'',level:''},sch:{level:'',schedule:'',type:'',job:''}};
+try{['report','paths','hist','stor','nd','sch'].forEach(k=>Object.assign(RF[k],JSON.parse(localStorage.getItem('rf_'+k)||'{}')))}catch(e){}
 const rfSave=k=>{try{localStorage.setItem('rf_'+k,JSON.stringify(RF[k]))}catch(e){}};
 const RES_OPTS=[['problems','Problems only'],['failstale','Failed or no recent success'],['fail','Failed'],['stale','No recent success'],['warn','Warning / canceled'],['never','Never run'],['run','Running'],['ok','Success'],['off','Disabled']];
 const RES_PROBLEM=['fail','stale','never','warn'];
@@ -468,7 +470,7 @@ async function histLoad(name){
  try{const rows=await get('jobhist/'+encodeURIComponent(name));const have=new Set((cache.jobs||[]).map(j=>String(j.jobid)));
   const add=rows.filter(j=>!have.has(String(j.jobid)));if(add.length){add.forEach(j=>HX[j.jobid]=j);cache.jobs=(cache.jobs||[]).concat(add)}HJ[name]=true;
   if(view=='recover'){recSummary(cache.jobs||[]);render()}}catch(e){delete HJ[name];toast('Could not load the history of '+name+': '+e.message)}}
-const rfGo=k=>{if(k=='hist')histLoad(RF.hist.job);if(k=='stor')return srRender();if(k=='nd')return ndRender();return k=='report'?reportRender():k=='hist'?(recSummary(cache.jobs||[]),render()):pathsRender()};
+const rfGo=k=>{if(k=='hist')histLoad(RF.hist.job);if(k=='stor')return srRender();if(k=='nd')return ndRender();if(k=='sch')return schRender();return k=='report'?reportRender():k=='hist'?(recSummary(cache.jobs||[]),render()):pathsRender()};
 const rfActive=k=>Object.values(RF[k]).some(Boolean)||!!($('#filter').value||'').trim();
 const uniq=a=>[...new Set(a.filter(Boolean))];
 (function(){const sm=document.getElementById('summary');
@@ -1853,6 +1855,59 @@ function applyTimes(){
 const tSched=()=>{if(tBusy)return;clearTimeout(tTimer);tTimer=setTimeout(applyTimes,60)};
 new MutationObserver(tSched).observe(document.body,{childList:true,subtree:true,characterData:true});
 setInterval(()=>{if(TFMT=='rel')applyTimes()},30000);
+
+// ---------------------------------------------------------------- scheduler
+const SC={tab:'agenda',days:7};try{Object.assign(SC,JSON.parse(localStorage.getItem('sc')||'{}'))}catch(e){}
+const scSave=()=>{try{localStorage.setItem('sc',JSON.stringify(SC))}catch(e){}};
+const scLv=l=>{l=String(l||'').toLowerCase();return l.startsWith('f')?'F':l.startsWith('d')?'D':l.startsWith('i')?'I':l?'O':'N'};
+const SC_COL={F:'#1f5fa8',D:'#2a9d8f',I:'#8fa3b8',O:'#8896a6',N:'#c3ccd6'};
+function schRender(){
+ const now=Date.now(),end=now+SC.days*864e5,F=RF.sch,q=($('#filter').value||'').trim().toLowerCase();
+ const all=(cache.scheduled||[]).map(r=>Object.assign({t:T0(r.date).getTime()},r)).filter(r=>r.t>0&&r.t<=end).sort((a,b)=>a.t-b.t||String(a.name).localeCompare(b.name));
+ const rows=all.filter(r=>(!F.level||r.level==F.level)&&(!F.schedule||r.schedule==F.schedule)&&(!F.type||r.type==F.type)&&(!F.job||r.name==F.job)&&(!q||(r.name+' '+r.schedule).toLowerCase().includes(q)));
+ const hk=r=>r.date.slice(0,13),slots={};rows.forEach(r=>{(slots[hk(r)]=slots[hk(r)]||[]).push(r)});
+ const busy=Object.keys(slots).sort((a,b)=>slots[b].length-slots[a].length||(a<b?-1:1))[0];
+ const nxt=rows[0],card=(l,n,k,s)=>`<div class="card ${k||''}"${s?` style="${s}"`:''}><div class="n">${n}</div>${l}</div>`;
+ const cnt=k=>rows.filter(r=>scLv(r.level)==k).length;
+ const TABS=[['agenda','Agenda'],['load','Load'],['sched','By schedule'],['table','Table']];
+ $('#summary').innerHTML=card('Upcoming runs',rows.length)+card('Jobs',uniq(rows.map(r=>r.name)).length)+card('Schedules',uniq(rows.map(r=>r.schedule)).length)+card('Full',cnt('F'))+card('Differential',cnt('D'))+card('Incremental',cnt('I'))
+  +card(busy?'Busiest hour: '+busy.slice(5)+':00':'Busiest hour',busy?slots[busy].length+' jobs':'-',busy&&slots[busy].length>=8?'warn':'')
+  +(nxt?card('Next: '+esc(nxt.name),esc(nxt.date.slice(0,16)),'','min-width:200px'):'')
+  +`<div class="dnote fbar" style="flex-basis:100%"><span class="scTabs">${TABS.map(t=>`<button data-sct="${t[0]}" class="${SC.tab==t[0]?'on':''}">${t[1]}</button>`).join('')}</span> <label>Period <select id="scD">${[[1,'next 24 h'],[3,'next 3 days'],[7,'next 7 days'],[14,'next 14 days']].map(x=>`<option value="${x[0]}" ${SC.days==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>${rfSel('sch','level','Level ',uniq(all.map(r=>r.level)))}${rfSel('sch','schedule','Schedule ',uniq(all.map(r=>r.schedule)))}${rfSel('sch','type','Type ',uniq(all.map(r=>r.type)))}${rfSel('sch','job','Job ',uniq(all.map(r=>r.name)))}${rfActive('sch')?'<button data-rfclear="sch">Clear filter</button>':''}<span>${rows.length} of ${all.length} runs</span></div>`;
+ const chip=r=>`<span class="schip" style="border-color:${SC_COL[scLv(r.level)]}" title="${qa(r.name+'\n'+r.schedule+'\n'+(r.level||'')+' '+(r.type||'')+(r.priority?' · priority '+r.priority:''))}"><i style="background:${SC_COL[scLv(r.level)]}"></i>${esc(r.name)}<small>${esc(r.level||'')}</small></span>`;
+ const dayLbl=k=>{const d=T0(k+' 00:00:00'),t0=new Date();t0.setHours(0,0,0,0);const n=Math.round((d-t0)/864e5);return (n==0?'Today':n==1?'Tomorrow':'')+(n<2?' &mdash; ':'')+d.toLocaleDateString(undefined,{weekday:'long',day:'2-digit',month:'long'})};
+ let body='';
+ if(!(cache.scheduled||[]).length){
+  body=`<div class="empty" style="padding:24px">${cache.schedErr?'Could not read the scheduler: '+esc(cache.schedErr):'No scheduled job found in the next 14 days.<br><span style="font-size:12px">Either nothing is scheduled (jobs need a Schedule resource and must be enabled) or the director output could not be read.</span>'}<br><button id="schedRaw" style="margin-top:6px">Show raw bconsole output</button><pre id="schedOut" style="text-align:left;white-space:pre-wrap;margin-top:6px"></pre></div>`;
+ }else if(!rows.length){body='<div class="empty" style="padding:24px">No run matches the filter in this period.</div>'}
+ else if(SC.tab=='agenda'){
+  const days={};rows.forEach(r=>{(days[r.date.slice(0,10)]=days[r.date.slice(0,10)]||[]).push(r)});
+  body=Object.keys(days).sort().map(d=>{const a=days[d],tm={};a.forEach(r=>{(tm[r.date.slice(11,16)]=tm[r.date.slice(11,16)]||[]).push(r)});
+   return `<div class="sday"><h3>${dayLbl(d)} <span>${a.length} runs${['F','D','I'].map(k=>{const n=a.filter(r=>scLv(r.level)==k).length;return n?` <i class="scd" style="background:${SC_COL[k]}"></i>${n}`:''}).join('')}</span></h3>
+   ${Object.keys(tm).sort().map(t=>`<div class="sgr"><b>${t}</b><span class="scnt">${tm[t].length}</span><div class="schips">${tm[t].map(chip).join('')}</div></div>`).join('')}</div>`}).join('');
+ }else if(SC.tab=='load'){
+  const hourly=SC.days<=3,bk={},keys=[];
+  for(let t=Math.floor(now/36e5)*36e5;t<=end;t+=hourly?36e5:864e5){const d=new Date(t),k=hourly?lkd(d)+' '+String(d.getHours()).padStart(2,'0'):lkd(d);keys.push([k,d]);bk[k]={F:0,D:0,I:0,O:0,N:0}}
+  rows.forEach(r=>{const k=hourly?r.date.slice(0,13):r.date.slice(0,10);if(bk[k])bk[k][scLv(r.level)]++});
+  const tot=k=>Object.values(bk[k]).reduce((a,b)=>a+b,0),mx=Math.max(1,...keys.map(x=>tot(x[0])));
+  body=`<div class="sload"><h3>Job starts per ${hourly?'hour':'day'} <span class="anleg"><i style="background:${SC_COL.F}"></i>Full <i style="background:${SC_COL.D}"></i>Differential <i style="background:${SC_COL.I}"></i>Incremental</span></h3>
+  <div class="anch sch">${keys.map(([k,d])=>{const b=bk[k],t=tot(k);return `<div class="anc" title="${k}${hourly?':00':''} &mdash; ${t} jobs"><span style="height:${t/mx*100}%;display:flex;flex-direction:column;width:100%">${['F','D','I','O','N'].map(l=>b[l]?`<i style="flex:${b[l]};background:${SC_COL[l]}"></i>`:'').join('')}</span></div>`}).join('')}</div>
+  <div class="anax"><span>${keys[0][0].slice(5)}</span><span>${keys[Math.floor(keys.length/2)][0].slice(5)}</span><span>${keys[keys.length-1][0].slice(5)}</span></div>
+  <h3 style="margin-top:16px">Busiest slots <span style="font-weight:400;font-size:11px;color:#7a889b">&mdash; many jobs starting together compete for drives, bandwidth and the director; spread them with different schedule times</span></h3>
+  <table class="rzt"><thead><tr><th>Hour</th><th class="r">Jobs starting</th><th>Jobs</th></tr></thead><tbody>${Object.keys(slots).sort((a,b)=>slots[b].length-slots[a].length||(a<b?-1:1)).slice(0,8).map(k=>`<tr><td>${k.slice(0,16)}:00<td class="r"><b>${slots[k].length}</b><td>${slots[k].slice(0,8).map(r=>esc(r.name)).join(', ')}${slots[k].length>8?' &hellip; +'+(slots[k].length-8):''}</tr>`).join('')}</tbody></table></div>`;
+ }else if(SC.tab=='sched'){
+  const g={};rows.forEach(r=>{(g[r.schedule||'-']=g[r.schedule||'-']||[]).push(r)});
+  body=`<table class="rzt" style="margin:8px 14px;width:calc(100% - 28px)"><thead><tr><th>Schedule</th><th>Jobs</th><th class="r">Runs</th><th>Next run</th><th>Sequence of the next runs</th></tr></thead><tbody>${Object.keys(g).sort().map(k=>{const a=g[k],jn=uniq(a.map(r=>r.name)),times=uniq(a.map(r=>r.date));
+   return `<tr class="clk" data-scs="${qa(k)}"><td><b>${esc(k)}</b><td>${esc(jn.slice(0,6).join(', '))}${jn.length>6?' &hellip; +'+(jn.length-6):''} <span style="color:#7a889b">(${jn.length})</span><td class="r">${a.length}<td>${esc(a[0].date.slice(0,16))}<td>${times.slice(0,14).map(t=>{const r=a.find(x=>x.date==t);return `<i class="scd" style="background:${SC_COL[scLv(r.level)]}" title="${qa(t+' '+(r.level||''))}"></i>`}).join('')}</tr>`}).join('')}</tbody></table>`;
+ }else{
+  body=`<table class="rzt" style="margin:8px 14px;width:calc(100% - 28px)"><thead><tr><th>Scheduled</th><th>Job</th><th>Level</th><th>Type</th><th>Schedule</th><th class="r">Priority</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.date)}<td>${esc(r.name)}<td><i class="scd" style="background:${SC_COL[scLv(r.level)]}"></i>${esc(r.level||'')}<td>${esc(r.type||'')}<td>${esc(r.schedule||'')}<td class="r">${r.priority||''}</tr>`).join('')}</tbody></table>`;
+ }
+ $('#tablewrap').innerHTML=`<div class="sch-wrap">${body}</div>`;
+ document.querySelectorAll('[data-sct]').forEach(b=>b.onclick=()=>{SC.tab=b.dataset.sct;scSave();schRender()});
+ $('#scD').onchange=e=>{SC.days=+e.target.value;scSave();schRender()};
+ $('#tablewrap').onclick=e=>{const t=e.target.closest('tr[data-scs]');if(t){RF.sch.schedule=RF.sch.schedule==t.dataset.scs?'':t.dataset.scs;rfSave('sch');schRender()}};
+ {const sr=$('#schedRaw');if(sr)sr.onclick=async()=>{const o=$('#schedOut');o.textContent='Loading...';try{const r=await fetch('/api/rawtext/status%20scheduler%20days=14',{headers:{'X-Token':tokGet()}});const t=await r.text();o.textContent=r.ok?t:('Error '+r.status+': '+t)}catch(e){o.textContent='Error: '+e.message}}}
+}
 
 function depsRender(){
  const blocks=cache['config/all']||[],g=depsBuild(blocks),L=depsLayout(g),f=($('#filter').value||'').toLowerCase();
