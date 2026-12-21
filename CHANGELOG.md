@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.9.0
+- Timeline: new periods 14 days and 1 month (the catalog is queried by date range, not limited to the newest 500 jobs); upcoming runs are much more visible (purple boxes, tinted future area, legend and count); the planned period reaches 14 days ahead for the long views.
+- New view Jobs → Analytics: KPI cards (runs, success rate, data, throughput, runtime), runs per day, data per day, start-time heat map (weekday x hour), top lists, automatic "Needs attention" findings (frequent failures, jobs getting slower or bigger) and a sortable per-job table with trends; a click on a row opens that job's history.
+- Server: new read-only route `/api/jobrange?days=N`.
+
+## 1.8.0
+- New view Jobs → Timeline: Gantt-style chart of job runs (6 h to 7 days), one lane per job or client, colours by result, running jobs striped, planned runs from the scheduler as dashed boxes; filters for result and the text box; click a run for its details.
+
+## 1.7.1
+- Job History: the general job list only holds the newest 500 jobs of the whole catalog, so jobs with older runs could be missing. Picking a job in the filter now loads that job's full history (up to 500 runs) from the catalog, and the Job dropdown also lists jobs from the configuration that have no recent run.
+
+## 1.7.0
+- Job History: filter bar with Job, Client, Type, Level and Period (24 h / 7 / 30 / 90 days); combines with the status cards and the top-right text box; "Clear filter" button and a count of shown jobs.
+
+## 1.6.7
+- Scheduler: the `(disabled)` marker that Bareos prints behind a job is no longer shown as a job name; the disabled job is dropped.
+
+## 1.6.6
+- Scheduler: jobs with `Enabled = no` (and schedules with `Enabled = no`) are no longer listed.
+
+## 1.6.5
+- Scheduler: the Job column now shows real job names. The `Scheduler Jobs` section of `status scheduler` is read and every preview run is expanded to one row per job; Level comes from the schedule override, Type/Priority from the job config (JobDefs fallback).
+
+## 1.6.4
+- Scheduler view: tolerant parser for `status scheduler` (seconds in the time, 2/4-digit year, jobs without level); empty view explains why and can show the raw bconsole output.
+
+## 1.6.3
+- Running jobs: new column "Average throughput" next to the current rate (storage daemon AveBytes/sec, or bytes / elapsed time); also in the job details and the NMC view.
+
+## 1.6.2
+- Job log tab: running jobs show the newest line first (click the order link to switch; the choice is remembered).
+
+## 1.6.1
+- Failed config tests caused by the service user (catalog peer authentication, log/spool permissions) now come with a hint; README documents the pg_ident fix.
+
+## 1.6.0
+- Tape library wizard: Fibre Channel aware. Shows HBA cards/ports and the targets (zones) per port, merges multiple paths of the same drive/changer, groups drives by library partition, one path per drive (by-path or by-id), "Check drives" (mt status vs. library), configure several partitions one after the other.
+
 ## 1.5.1
 - Reports: filter bars (result, client, FileSet, pool, level, folder type) plus the top-right text filter for Backup Report and FileSet Folders; summary cards are clickable filters.
 - FileSet Folders: options (compression, signature, one fs), include/exclude patterns, schedule, pool, storage, job size and files, shared-FileSet count, detail panel with the whole FileSet, jobs using it and last runs; extended CSV.

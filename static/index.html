@@ -111,6 +111,8 @@ table.nt{border-collapse:collapse;width:100%}
 #depsvg .nd{cursor:pointer}#depsvg .nd:hover rect{stroke-width:2.5}
 #depsvg .dim{opacity:.15}#depsvg .miss rect{stroke:#d03a3a;stroke-dasharray:4 3;fill:#fdecec}
 #depsvg .unused rect{stroke-dasharray:2 2}
+.tl{padding:6px 10px 14px;min-width:760px}.tlr{display:flex;border-bottom:1px solid #e6ebf1}.tll{flex:0 0 190px;font-size:12px;padding:4px 8px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlt{position:relative;flex:1}.tlax{position:sticky;top:0;background:#fff;z-index:3;height:20px;border-bottom:1px solid #c9d3df}.tlax .tlt span{position:absolute;top:3px;font-size:10px;color:#5a6b80;transform:translateX(-50%);white-space:nowrap}.tlbody{position:relative}.tlgrid{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;pointer-events:none}.tlgrid b{position:absolute;top:0;bottom:0;border-left:1px dotted #d9e0e8}.tlgrid u{position:absolute;top:0;bottom:0;border-left:2px solid #d03a3a;z-index:2}.tlb{position:absolute;height:12px;min-width:4px;border-radius:2px;cursor:pointer;background:#2e9e5b;box-shadow:0 0 0 1px rgba(255,255,255,.7)}.tlb.warn{background:#e0a21a}.tlb.fail{background:#d03a3a}.tlb.cancel{background:#8896a6}.tlb.other{background:#8896a6}.tlb.run{background:repeating-linear-gradient(45deg,#2f7fd0,#2f7fd0 5px,#5ba0e6 5px,#5ba0e6 10px)}.tlb.plan{background:linear-gradient(135deg,#8e5bd9,#6a3cc0);border:1px solid #fff;box-shadow:0 0 0 2px #8e5bd9,0 1px 4px rgba(106,60,192,.5);cursor:default;height:14px;margin-top:-1px}.tlgrid s{position:absolute;top:0;bottom:0;right:0;background:rgba(142,91,217,.10);border-left:0}.tlgrid s em{position:absolute;top:2px;right:8px;font-size:10px;font-style:normal;font-weight:700;color:#6a3cc0}.tlplan{color:#6a3cc0}.tleg{margin-left:auto;display:inline-flex;gap:4px;align-items:center}.tleg .tlb{position:static;display:inline-block;width:14px;min-width:14px;height:10px;margin-left:8px}.tlb.on{outline:2px solid #1b3a5c;z-index:4}.tlr:hover{background:#f4f8fc}
+.an{padding:8px 14px 20px}.an h4{margin:14px 0 6px}.ancards{display:flex;flex-wrap:wrap;gap:8px}.angrid{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:18px}@media(max-width:1200px){.angrid{grid-template-columns:1fr}}.anch{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid #c9d3df}.anc{flex:1;height:100%;display:flex;align-items:flex-end}.anc i{display:block;width:100%;min-height:0;border-radius:1px 1px 0 0}.anax{display:flex;justify-content:space-between;font-size:10px;color:#5a6b80}.anleg{font-weight:400;font-size:10px;color:#5a6b80;margin-left:8px}.anleg i{display:inline-block;width:9px;height:9px;margin:0 3px 0 6px;vertical-align:-1px}.anhm{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2px;align-items:center;font-size:10px;color:#5a6b80}.anhm i{height:14px;border-radius:2px}.anhm b{font-weight:400;text-align:center}.angrid3{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:6px}@media(max-width:1200px){.angrid3{grid-template-columns:1fr 1fr}}.antop div{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;border-bottom:1px solid #eef1f5}.antop i{color:#8896a6;font-size:12px}.anins div{padding:5px 10px;margin:3px 0;border-left:4px solid #8896a6;background:#f4f8fc;font-size:12px}.anins .err{border-color:#d03a3a;background:#fdf1f1}.anins .warn{border-color:#e0a21a;background:#fff8e8}.anins .ok{border-color:#2e9e5b;background:#eef9f2}.antab{width:100%}.antab th{cursor:pointer;white-space:nowrap}.antab tbody tr{cursor:pointer}.antab tbody tr:hover{background:#eaf2fb}
 .dnote{width:100%;color:#4a5a6e;font-size:11px}.fbar{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.fbar label{white-space:nowrap}.fbar select{margin-left:3px;max-width:200px}.fbar .fc{color:#1d6fb8}.card.clk{cursor:pointer}.card.clk:hover{filter:brightness(.97)}.card.clk.on{outline:2px solid #1d6fb8}.kv td{padding:1px 10px 1px 0;vertical-align:top}.kv td:first-child{color:#7a889b;white-space:nowrap}.pat{color:#7a889b;font-size:11px}.dnote b.e{color:var(--err)}.dnote b.w{color:#9a6b00}
 .cetabs{display:flex;gap:2px;align-items:flex-end;border-bottom:1px solid #c8cfd9;margin-bottom:8px}.cetabs span[data-t]{padding:5px 14px;cursor:pointer;border:1px solid transparent;border-bottom:none;color:#5a6b80;border-radius:3px 3px 0 0}.cetabs span.on{background:#fff;border-color:#c8cfd9;color:#1d2b3a;font-weight:600;margin-bottom:-1px}.cefile{font:11px Consolas,monospace;color:#7a889b;padding:0 4px 6px}
 .cesec{margin:14px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a889b;border-bottom:1px solid #e1e6ed;padding-bottom:2px}.cesec small{text-transform:none;letter-spacing:0}
@@ -211,13 +213,13 @@ const pb=(u,c)=>{const p=c?Math.min(100,u/c*100):0;return `<span class="bar ${p>
 const cache={};let view='monitoring',sel=null,sortK=null,sortD=1,dtab=0;
 
 const NAVS={
- bareos:[['Jobs',[['monitoring','Running Jobs'],['recover','Job History'],['alerts','Failed / Alerts'],['scheduled','Scheduler'],['cfg_jobs','Job definitions'],['runjob','&#9654; Run job...'],['newjob','&#43; New job...'],['restore','&#8634; Restore...']]],['Director',[['messages','Messages']]],['Storage',[['storages','Storages'],['pools','Pools'],['volumes','Volumes'],['newtape','&#43; Add tape library...']]],['Archive',[['archive','Archived jobs'],['archivepools','Archive pools'],['newarchive','&#43; New archive...']]],['Bareos Config',[['deps','Dependencies'],['cfg_all','All resources'],['cfg_jobs','Jobs'],['cfg_jobdefs','Job Defs'],['cfg_clients','Clients'],['cfg_filesets','FileSets'],['cfg_schedules','Schedules'],['cfg_storages','Storages'],['cfg_pools','Pools'],['cfg_messages','Messages'],['cfg_catalogs','Catalogs'],['cfg_directors','Director'],['cfg_consoles','Consoles'],['cfg_users','Users'],['cfg_profiles','Profiles']]],['Reports',[['report','Backup Report'],['paths','FileSet Folders'],['reports','Success / Failure']]],['Administration',[['audit','Audit log'],['cfghistory','Config history']]]],
- nmc:[['Monitoring',[['monitoring','Operations'],['alerts','Alerts'],['scheduled','Upcoming Activities'],['messages','Log']]],['Protection',[['clients','Clients'],['jobdefs','Workflows'],['filesets','Backup Selections'],['schedules','Schedules']]],['Recover',[['recover','Save Set History']]],['Devices',[['storages','Devices'],['pools','Media Pools'],['volumes','Media']]],['Reports',[['reports','Success / Failure']]]]};
+ bareos:[['Jobs',[['monitoring','Running Jobs'],['recover','Job History'],['alerts','Failed / Alerts'],['scheduled','Scheduler'],['timeline','Timeline'],['analytics','Analytics'],['cfg_jobs','Job definitions'],['runjob','&#9654; Run job...'],['newjob','&#43; New job...'],['restore','&#8634; Restore...']]],['Director',[['messages','Messages']]],['Storage',[['storages','Storages'],['pools','Pools'],['volumes','Volumes'],['newtape','&#43; Add tape library...']]],['Archive',[['archive','Archived jobs'],['archivepools','Archive pools'],['newarchive','&#43; New archive...']]],['Bareos Config',[['deps','Dependencies'],['cfg_all','All resources'],['cfg_jobs','Jobs'],['cfg_jobdefs','Job Defs'],['cfg_clients','Clients'],['cfg_filesets','FileSets'],['cfg_schedules','Schedules'],['cfg_storages','Storages'],['cfg_pools','Pools'],['cfg_messages','Messages'],['cfg_catalogs','Catalogs'],['cfg_directors','Director'],['cfg_consoles','Consoles'],['cfg_users','Users'],['cfg_profiles','Profiles']]],['Reports',[['report','Backup Report'],['paths','FileSet Folders'],['reports','Success / Failure']]],['Administration',[['audit','Audit log'],['cfghistory','Config history']]]],
+ nmc:[['Monitoring',[['monitoring','Operations'],['alerts','Alerts'],['scheduled','Upcoming Activities'],['timeline','Timeline'],['analytics','Analytics'],['messages','Log']]],['Protection',[['clients','Clients'],['jobdefs','Workflows'],['filesets','Backup Selections'],['schedules','Schedules']]],['Recover',[['recover','Save Set History']]],['Devices',[['storages','Devices'],['pools','Media Pools'],['volumes','Media']]],['Reports',[['reports','Success / Failure']]]]};
 const COLN={bareos:{},nmc:{'monitoring.name':'Workflow','recover.name':'Workflow','alerts.name':'Workflow','scheduled.name':'Workflow','scheduled.date':'Scheduled start','storages.name':'Device','pools.name':'Media pool','pool':'Media pool','level':'Backup level','jobid':'Save set ID','volumename':'Media','volstatus':'Media status','mediatype':'Media type','mediaid':'Media ID'}};
 const colLbl=c=>COLN[ui][view+'.'+c[0]]||COLN[ui][c[0]]||c[1];
 
 const COLS={
- monitoring:[['jobid','ID'],['name','Job'],['client','Client'],['level','Level',v=>LV[v]||v],['jobstatus','Status',(v,r)=>'<span title="'+qa(r.livestatus||'')+'">'+stH(v)+'</span>'+(r.dirnote?' <span style="color:#b26a00;font-size:11px" title="The storage daemon reports this job as running">(SD: '+esc(r.dirnote)+')</span>':'')],['_p','Progress',(v,r)=>prog(r)],['starttime','Start'],['_el','Elapsed',(v,r)=>elapsed(r)],['jobbytes','Saved',fmtB],['_r','Throughput',(v,r)=>rate(r)],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE')],['pool','Pool']],
+ monitoring:[['jobid','ID'],['name','Job'],['client','Client'],['level','Level',v=>LV[v]||v],['jobstatus','Status',(v,r)=>'<span title="'+qa(r.livestatus||'')+'">'+stH(v)+'</span>'+(r.dirnote?' <span style="color:#b26a00;font-size:11px" title="The storage daemon reports this job as running">(SD: '+esc(r.dirnote)+')</span>':'')],['_p','Progress',(v,r)=>prog(r)],['starttime','Start'],['_el','Elapsed',(v,r)=>elapsed(r)],['jobbytes','Saved',fmtB],['_r','Throughput (now)',(v,r)=>rate(r)],['_ra','Average throughput',(v,r)=>rateAvg(r)],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE')],['pool','Pool']],
  recover:[['jobid','ID'],['name','Job'],['type','Type',v=>JTYPE[v]||v||'Backup'],['client','Client'],['level','Level',v=>LV[v]||v],['jobstatus','Status',stH],['starttime','Start'],['endtime','End'],['_d','Duration',(v,r)=>durTxt(r)],['jobbytes','Size',fmtB],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE')],['joberrors','Errors']],
  clients:[['clientid','ID'],['name','Client'],['uname','Platform'],['enabled','State',v=>v?'<span class="st ok"><i class="dot"></i>Enabled</span>':'<span class="st gray"><i class="dot"></i>Disabled</span>'],['fileretention','File retention',v=>Math.round(v/86400)+' d'],['jobretention','Job retention',v=>Math.round(v/86400)+' d']],
  storages:[['name','Storage'],['address','Address'],['device','Device'],['mediatype','Media type'],['state','State',v=>`<span class="st ${v=='Writing'?'run':'ok'}"><i class="dot"></i>${v||'-'}</span>`],['volumes','Volumes',(v,r)=>v==null?'':v+(r.vols_full?` <span class="chip">${r.vols_full} full</span>`:'')],['stored','Stored',fmtB],['running','Running',(v,r)=>v===''||v==null?'':v+(r.maxjobs?' / '+r.maxjobs:'')],['autochanger','Changer',v=>v?yn(/^(yes|true|1)$/i.test(v)):''],['version','Version']],
@@ -241,15 +243,17 @@ let recF='all';
 function recSummary(jobs){
  const fin=jobs.filter(j=>!active(j.jobstatus)),n=k=>fin.filter(j=>rcls(j.jobstatus)==k).length;
  const cards=[['all','All jobs',fin.length,''],['ok','Successful',n('ok'),'ok'],['warn','With warnings',n('warn'),'warn'],['fail','Failed',n('fail'),'err'],['cancel','Canceled',n('cancel'),''],['other','Other',n('other'),'']].filter(c=>c[0]!='other'||c[2]);
- $('#summary').innerHTML=cards.map(([k,l,c,cl])=>`<div class="card ${cl} ${recF==k?'act':''}" data-rf="${k}" style="cursor:pointer"><div class="n">${c}</div>${l}</div>`).join('');
- document.querySelectorAll('#summary [data-rf]').forEach(e=>e.onclick=()=>{recF=e.dataset.rf;recSummary(cache.jobs||[]);render()})}
-const srcOf=v=>v=='deps'?'config/all':(v=='report'||v=='paths')?'jobs':v.startsWith('cfg_')?'config/'+v.slice(4):(SRC[v]||v);
+ const HD=[['','any time'],['1','last 24 h'],['7','last 7 days'],['30','last 30 days'],['90','last 90 days']];
+ const bar=`<div class="dnote fbar" style="flex-basis:100%"><b>Filter</b> ${rfSel('hist','job','Job ',uniq(fin.map(j=>j.name).concat(HN)))}${rfSel('hist','client','Client ',uniq(fin.map(j=>j.client)))}${rfSel('hist','type','Type ',uniq(fin.map(j=>j.type||'B')).map(t=>[t,JTYPE[t]||t]))}${rfSel('hist','level','Level ',uniq(fin.map(j=>j.level)).map(l=>[l,LV[l]||l]))}<label>Period <select data-rf="hist.days" class="${RF.hist.days?'fc':''}">${HD.map(x=>`<option value="${x[0]}" ${RF.hist.days==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>${rfActive('hist')?'<button data-rfclear="hist">Clear filter</button>':''}<span id="hCount"></span></div>`;
+ $('#summary').innerHTML=cards.map(([k,l,c,cl])=>`<div class="card ${cl} ${recF==k?'act':''}" data-rf="${k}" style="cursor:pointer"><div class="n">${c}</div>${l}</div>`).join('')+bar;
+ document.querySelectorAll('#summary .card[data-rf]').forEach(e=>e.onclick=()=>{recF=e.dataset.rf;recSummary(cache.jobs||[]);render()})}
+const srcOf=v=>v=='deps'?'config/all':(v=='report'||v=='paths'||v=='timeline'||v=='analytics')?'jobs':v.startsWith('cfg_')?'config/'+v.slice(4):(SRC[v]||v);
 const SRC={monitoring:'jobs',recover:'jobs',reports:'jobs',alerts:'jobs'};
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const T0=s=>new Date(s.replace(' ','T'));
 function metrics(j){
  const st=T0(j.starttime),en=j.endtime?T0(j.endtime):new Date();
- const el=Math.max(0,(en-st)/1000),rate=+j.jobrate>0?+j.jobrate:(el>5?j.jobbytes/el:0),m={el,rate};
+ const el=Math.max(0,(en-st)/1000),rate=+j.jobrate>0?+j.jobrate:(el>5?j.jobbytes/el:0),avg=+j.jobrate_avg>0?+j.jobrate_avg:(el>5?j.jobbytes/el:0),m={el,rate,avg};
  if(j.jobstatus=='R'){
   const prev=(cache.jobs||[]).filter(x=>x.name==j.name&&x.level==j.level&&'TW'.includes(x.jobstatus)&&x.jobbytes>0);
   if(prev.length){m.est=prev.reduce((a,x)=>a+x.jobbytes,0)/prev.length;m.pct=Math.min(99,Math.round(j.jobbytes/m.est*100));
@@ -257,6 +261,7 @@ function metrics(j){
  }
  return m}
 const rate=r=>{const m=r.jobstatus=='R'&&metrics(r);return m&&m.rate?fmtB(m.rate)+'/s':''};
+const rateAvg=r=>{const m=r.jobstatus=='R'&&metrics(r);return m&&m.avg?fmtB(m.avg)+'/s':''};
 function queueInfo(r){
  const t=r.schedtime||r.starttime,d=t&&!String(t).startsWith('0000')?T0(t):null;
  const secs=d&&!isNaN(d)?Math.max(0,(Date.now()-d)/1000):null;
@@ -316,14 +321,16 @@ function reports(jobs){
 function render(){
  const cols=COLS[view.startsWith('cfg_')?'cfg':view];let rows=(cache[srcOf(view)]||[]).slice();
  if(view=='monitoring')rows=rows.filter(j=>active(j.jobstatus)||'Efe'.includes(j.jobstatus)&&Date.now()-new Date(j.starttime.replace(' ','T'))<864e5);
- if(view=='recover')rows=rows.filter(j=>!active(j.jobstatus)&&(recF=='all'||rcls(j.jobstatus)==recF));
+ if(view=='recover'){const h=RF.hist;rows=rows.filter(j=>!active(j.jobstatus)&&(recF=='all'||rcls(j.jobstatus)==recF)&&(!h.job||j.name==h.job)&&(!h.client||j.client==h.client)&&(!h.type||(j.type||'B')==h.type)&&(!h.level||j.level==h.level)&&(!h.days||Date.now()-T0(j.starttime)<h.days*864e5));
+  const hc=$('#hCount');if(hc)hc.textContent=rows.length+' jobs shown'}
  if(view=='alerts')rows=rows.filter(j=>Date.now()-T0(j.starttime)<7*864e5&&('EfeW'.includes(j.jobstatus)||j.joberrors>0));
  const f=$('#filter').value.toLowerCase();if(f)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(f));
  if(sortK)rows.sort((a,b)=>(a[sortK]>b[sortK]?1:-1)*sortD);else if(rows[0]&&rows[0].jobid)rows.sort((a,b)=>b.jobid-a.jobid);else if(view=='scheduled')rows.sort((a,b)=>a.date>b.date?1:-1);
  $('#tablewrap').innerHTML='<table><thead></thead><tbody></tbody></table>';
  $('thead').innerHTML='<tr>'+cols.map(c=>`<th data-k="${c[0]}">${colLbl(c)}${sortK==c[0]?(sortD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
- $('tbody').innerHTML=!rows.length?`<tr><td class="empty" colspan="${cols.length}">${f?'Nothing matches &quot;'+esc(f)+'&quot;.':'Nothing to show here yet.'}</td></tr>`:rows.map((r,i)=>`<tr data-i="${i}" class="${sel&&sel._k==rk(r)?'sel':''}">`+cols.map(c=>`<td>${c[2]?c[2](r[c[0]],r):(r[c[0]]??'')}</td>`).join('')+'</tr>').join('');
+ $('tbody').innerHTML=!rows.length?`<tr><td class="empty" colspan="${cols.length}">${f?'Nothing matches &quot;'+esc(f)+'&quot;.':view=='scheduled'?'No scheduled job found in the next 14 days.<br><span style="font-size:12px">Either nothing is scheduled (jobs need a Schedule resource and must be enabled) or the director output could not be read.</span><br><button id="schedRaw" style="margin-top:6px">Show raw bconsole output</button><pre id="schedOut" style="text-align:left;font:12px Consolas,monospace;white-space:pre-wrap;margin-top:6px"></pre>':'Nothing to show here yet.'}</td></tr>`:rows.map((r,i)=>`<tr data-i="${i}" class="${sel&&sel._k==rk(r)?'sel':''}">`+cols.map(c=>`<td>${c[2]?c[2](r[c[0]],r):(r[c[0]]??'')}</td>`).join('')+'</tr>').join('');
  document.querySelectorAll('th').forEach(t=>t.onclick=()=>{sortD=sortK==t.dataset.k?-sortD:1;sortK=t.dataset.k;render()});
+ {const sr=$('#schedRaw');if(sr)sr.onclick=async()=>{const o=$('#schedOut');o.textContent='Loading...';try{const r=await fetch('/api/rawtext/status%20scheduler%20days=14',{headers:{'X-Token':tokGet()}});const t=await r.text();o.textContent=r.ok?t:('Error '+r.status+': '+t)}catch(e){o.textContent='Error: '+e.message}}}
  document.querySelectorAll('tbody tr[data-i]').forEach(t=>{t.onclick=()=>{sel=Object.assign({},rows[t.dataset.i]);sel._k=rk(sel);render();detail()};t.ondblclick=()=>{if(view=='recover'){const f=rzFrom(rows[t.dataset.i]);if(f.jobid)openRestore(f)}}});
  $('#sCount').textContent=rows.length+' item(s)';buttons();
 }
@@ -343,6 +350,7 @@ function msgHtml(jobid){
  const err=cache.msgErr?` <span style="color:#d03a3a">(could not read messages: ${esc(cache.msgErr)})</span>`:'';
  const body=m.slice(0,200).map(x=>`<div class="msg ${esc(x.severity||'')}"><span style="color:#7a889b">${esc(String(x.time||'').slice(5))}</span> &nbsp;<b>${esc(x.source||'bareos-dir')}</b> &nbsp;${esc(x.text||'')}</div>`).join('');
  return '<div style="color:#5a6b80;margin-bottom:4px">'+head+err+'</div>'+(body||`<div style="color:#7a889b">${total?'No messages for this job.':'No messages received yet. The director only reports messages that arrive while this console is running, plus the logs of the latest jobs.'}</div>`)}
+let logOrd='';try{logOrd=localStorage.getItem('logOrd')||''}catch(e){}
 function detail(){
  if(view=='report'){repDetail();return}
  if(view=='paths'){pthDetail();return}
@@ -373,7 +381,9 @@ function detail(){
  if(T[dtab]=='Log'){
   $('#dbody').innerHTML='Loading log...';const id=sel.jobid,tab=dtab;
   fetch('/api/joblog/'+id,{headers:{'X-Token':tokGet()}}).then(r=>r.json()).then(l=>{if(!sel||sel.jobid!=id||dtab!=tab)return;
-   $('#dbody').innerHTML='<pre style="margin:0;font:12px Consolas,monospace;white-space:pre-wrap">'+(Array.isArray(l)?(l.map(esc).join('\n')||'(empty log)'):esc(l.error||'unknown error'))+'</pre>'}).catch(e=>{$('#dbody').textContent='Error: '+e});
+   const ok=Array.isArray(l),nf=logOrd=='new'||(logOrd==''&&active(sel.jobstatus));   // running jobs: newest line first unless the user chose otherwise
+   $('#dbody').innerHTML=(ok?'<div style="margin-bottom:4px;color:#5a6b80">'+l.length+' lines &mdash; <a id="logTog" style="color:#1d6fb8;cursor:pointer" title="Click to change the order">'+(nf?'newest first &#9660;':'oldest first &#9650;')+'</a></div>':'')+'<pre style="margin:0;font:12px Consolas,monospace;white-space:pre-wrap">'+(ok?((nf?l.slice().reverse():l).map(esc).join('\n')||'(empty log)'):esc(l.error||'unknown error'))+'</pre>';
+   const tg=document.getElementById('logTog');if(tg)tg.onclick=()=>{logOrd=nf?'old':'new';try{localStorage.setItem('logOrd',logOrd)}catch(e){}detail()}}).catch(e=>{$('#dbody').textContent='Error: '+e});
   return}
  if(T[dtab]=='General'&&sel.jobid){
   if(isWait(sel.jobstatus)){const q=queueInfo(sel);
@@ -382,7 +392,7 @@ function detail(){
   $('#dbody').innerHTML=`<dl><dt>Job</dt><dd>${sel.name} (#${sel.jobid})</dd><dt>Client</dt><dd>${sel.client}</dd><dt>Status</dt><dd>${stH(sel.jobstatus)}</dd>
   <dt>Level</dt><dd>${LV[sel.level]||sel.level}</dd><dt>Started</dt><dd>${sel.starttime}</dd>
   <dt>${run?'Elapsed':'Duration'}</dt><dd>${m.el?fmtDur(m.el):'-'}</dd><dt>Data</dt><dd>${fmtB(sel.jobbytes)} / ${sel.jobfiles} files</dd>
-  <dt>Throughput</dt><dd>${m.rate?fmtB(m.rate)+'/s':'-'}</dd>
+  <dt>Throughput</dt><dd>${m.rate?fmtB(m.rate)+'/s':'-'}${run&&m.avg?' now &middot; '+fmtB(m.avg)+'/s average':''}</dd>
   ${run?`<dt>Progress</dt><dd>${m.pct!=null?`<span class="bar"><i style="width:${m.pct}%"></i></span> ${m.pct}% of ~${fmtB(m.est)} (estimated from previous runs)`:'no history to estimate'}</dd><dt>Estimated finish</dt><dd>${m.eta?m.eta.toLocaleTimeString()+' (in '+fmtDur(m.left)+')':'-'}</dd>`:''}
   <dt>Errors</dt><dd>${sel.joberrors}</dd></dl>`;return}
  if(T[dtab]=='General'&&['storages','pools','volumes','archivepools'].includes(view)){infoDetail();return}
@@ -418,7 +428,8 @@ async function load(){
  buildNav();document.querySelectorAll('#nav .item').forEach(e=>e.classList.toggle('sel',e.dataset.v==view));
  try{
   const need=srcOf(view);
-  if(view=='reports'||view=='monitoring'||view=='recover'||view=='alerts'||view=='report'||view=='paths'){cache.jobs=await get('jobs')}
+  if(view=='reports'||view=='monitoring'||view=='recover'||view=='alerts'||view=='report'||view=='paths'||view=='timeline'||view=='analytics'){cache.jobs=await get('jobs');if(Object.keys(HX).length){const hv=new Set(cache.jobs.map(j=>String(j.jobid)));cache.jobs=cache.jobs.concat(Object.values(HX).filter(j=>!hv.has(String(j.jobid))))}
+   if(view=='recover'){if(!HN.length)try{HN=(await get('config/jobs')).filter(b=>b.type=='Job').map(b=>b.name)}catch(e){}if(RF.hist.job&&!HJ[RF.hist.job])histLoad(RF.hist.job)}}
   if(view=='volumes'){VP=await get('volumepage?'+new URLSearchParams({pool:VF.pool,status:VF.status,q:VF.q,limit:VF.limit}));cache.volumes=VP.rows}
   else if(need!='jobs')cache[need]=await get(need);
   if(view=='monitoring'){try{cache.messages=await get('messages');cache.msgErr=''}catch(e){cache.msgErr=e.message;cache.messages=cache.messages||[]}}
@@ -428,8 +439,10 @@ async function load(){
   buildNav(bad);document.querySelectorAll('#nav .item').forEach(e=>e.classList.toggle('sel',e.dataset.v==view));
   $('#sRun').textContent='Running: '+jobs.filter(j=>j.jobstatus=='R').length;
   $('#sLast').textContent='Updated '+new Date().toLocaleTimeString();
-  $('#content').classList.toggle('nodetail',view=='reports');
+  $('#content').classList.toggle('nodetail',view=='reports'||view=='analytics');
   if(view=='reports')return reports(jobs);
+  if(view=='analytics'){$('#sCount').textContent='';anRender();return}
+  if(view=='timeline'){if(TL.up)try{cache.scheduled=await get('scheduled')}catch(e){cache.scheduled=[]}$('#sCount').textContent='';tlRender();detail();return}
   if(view=='deps'){$('#sCount').textContent='';depsRender();detail();return}
   if(view=='report'){$('#sCount').textContent='';reportRender();detail();return}
   if(view=='paths'){$('#sCount').textContent='';pathsRender();detail();return}
@@ -448,7 +461,7 @@ function applyUi(m,keep){
  setVer();try{localStorage.setItem('ui',m)}catch(e){}
  if(!keep){sortK=null;reload()}}
 function reload(){ui=='nmc'?nmcLoad():load()}
-$('#bRefresh').onclick=load;$('#bMode').onclick=()=>applyUi(ui=='nmc'?'bareos':'nmc');$('#filter').oninput=()=>view=='deps'?depsRender():view=='paths'?pathsRender():view=='report'?reportRender():render();
+$('#bRefresh').onclick=load;$('#bMode').onclick=()=>applyUi(ui=='nmc'?'bareos':'nmc');$('#filter').oninput=()=>view=='analytics'?anRender():view=='timeline'?tlRender():view=='deps'?depsRender():view=='paths'?pathsRender():view=='report'?reportRender():render();
 $('#bStart').onclick=()=>openRun(jobName());$('#bRerun').onclick=()=>openRun('',sel.jobid);
 $('#bLabel').onclick=()=>openVol(null);$('#bBulk').onclick=()=>openBulk();$('#bRestore').onclick=()=>openRestore();$('#bNewJob').onclick=()=>openJob();$('#bNewRes').onclick=()=>{const t=CFGNEW[view];if(t)openRes(t)};
 $('#bCancel').onclick=async()=>{if(confirm('Cancel job #'+sel.jobid+'?')){await post('cancel',sel.jobid);setTimeout(load,500)}};
@@ -483,8 +496,8 @@ function fsOpts(blk){            // options of one Include block: short text + p
  const a=[];if(kv.compression)a.push(kv.compression);if(kv.signature)a.push(kv.signature);if(yes_(kv.onefs))a.push('one fs');if(kv.onefs&&!yes_(kv.onefs))a.push('crosses mounts');
  if(yes_(kv.sparse))a.push('sparse');if(yes_(kv.aclsupport))a.push('ACL');if(yes_(kv.xattrsupport))a.push('xattr');if(yes_(kv.hardlinks))a.push('hardlinks');if(yes_(kv.mtimeonly))a.push('mtime only');if(kv.verify)a.push('verify');
  return {opt:a.join(', '),pat}}
-const RF={report:{res:'',client:'',fs:'',level:'',pool:''},paths:{kind:'',fs:'',client:'',job:'',res:'',pool:''}};
-try{['report','paths'].forEach(k=>Object.assign(RF[k],JSON.parse(localStorage.getItem('rf_'+k)||'{}')))}catch(e){}
+const RF={report:{res:'',client:'',fs:'',level:'',pool:''},paths:{kind:'',fs:'',client:'',job:'',res:'',pool:''},hist:{job:'',client:'',level:'',type:'',days:''}};
+try{['report','paths','hist'].forEach(k=>Object.assign(RF[k],JSON.parse(localStorage.getItem('rf_'+k)||'{}')))}catch(e){}
 const rfSave=k=>{try{localStorage.setItem('rf_'+k,JSON.stringify(RF[k]))}catch(e){}};
 const RES_OPTS=[['problems','Problems only'],['failstale','Failed or no recent success'],['fail','Failed'],['stale','No recent success'],['warn','Warning / canceled'],['never','Never run'],['run','Running'],['ok','Success'],['off','Disabled']];
 const RES_PROBLEM=['fail','stale','never','warn'];
@@ -493,12 +506,19 @@ function rfSel(k,f,label,opts){        // opts: array of strings or [value,label
  const o=opts.map(x=>Array.isArray(x)?x:[x,x]);if(RF[k][f]&&!o.some(x=>x[0]==RF[k][f]))o.push([RF[k][f],RF[k][f]]);
  o.sort((a,b)=>f=='res'?0:String(a[1]).localeCompare(String(b[1]),undefined,{numeric:true}));
  return `<label>${label}<select data-rf="${k}.${f}" class="${RF[k][f]?'fc':''}"><option value="">all</option>${o.map(x=>`<option value="${qa(x[0])}" ${RF[k][f]==x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label>`}
+let HN=[];const HX={};const HJ={};   // job name -> true once its full history was merged into cache.jobs
+async function histLoad(name){
+ if(!name||HJ[name])return;HJ[name]='loading';
+ try{const rows=await get('jobhist/'+encodeURIComponent(name));const have=new Set((cache.jobs||[]).map(j=>String(j.jobid)));
+  const add=rows.filter(j=>!have.has(String(j.jobid)));if(add.length){add.forEach(j=>HX[j.jobid]=j);cache.jobs=(cache.jobs||[]).concat(add)}HJ[name]=true;
+  if(view=='recover'){recSummary(cache.jobs||[]);render()}}catch(e){delete HJ[name];toast('Could not load the history of '+name+': '+e.message)}}
+const rfGo=k=>{if(k=='hist')histLoad(RF.hist.job);return k=='report'?reportRender():k=='hist'?(recSummary(cache.jobs||[]),render()):pathsRender()};
 const rfActive=k=>Object.values(RF[k]).some(Boolean)||!!($('#filter').value||'').trim();
 const uniq=a=>[...new Set(a.filter(Boolean))];
 (function(){const sm=document.getElementById('summary');
- sm.addEventListener('change',e=>{const s=e.target.closest('select[data-rf]');if(!s)return;const [k,f]=s.dataset.rf.split('.');RF[k][f]=s.value;rfSave(k);k=='report'?reportRender():pathsRender()});
- sm.addEventListener('click',e=>{const c=e.target.closest('[data-rfset]');if(c){const [k,f,v]=c.dataset.rfset.split('|');RF[k][f]=RF[k][f]==v?'':v;rfSave(k);k=='report'?reportRender():pathsRender();return}
-  const b=e.target.closest('[data-rfclear]');if(b){const k=b.dataset.rfclear;Object.keys(RF[k]).forEach(f=>RF[k][f]='');rfSave(k);$('#filter').value='';k=='report'?reportRender():pathsRender()}})})();
+ sm.addEventListener('change',e=>{const s=e.target.closest('select[data-rf]');if(!s)return;const [k,f]=s.dataset.rf.split('.');RF[k][f]=s.value;rfSave(k);rfGo(k)});
+ sm.addEventListener('click',e=>{const c=e.target.closest('[data-rfset]');if(c){const [k,f,v]=c.dataset.rfset.split('|');RF[k][f]=RF[k][f]==v?'':v;rfSave(k);rfGo(k);return}
+  const b=e.target.closest('[data-rfclear]');if(b){const k=b.dataset.rfclear;Object.keys(RF[k]).forEach(f=>RF[k][f]='');rfSave(k);$('#filter').value='';rfGo(k)}})})();
 const cfgVal=(text,k)=>{const m=String(text||'').match(new RegExp('^\\s*'+k+'\\s*=\\s*"?([^"\\n]*?)"?\\s*$','im'));return m?m[1]:''};
 const parseSize=s=>{const m=String(s||'').replace(/,/g,'').match(/^([\d.]+)\s*([kmgtp]?)/i);return m?(+m[1])*({'':1,k:2**10,m:2**20,g:2**30,t:2**40,p:2**50}[m[2].toLowerCase()]):0};
 const ago=s=>s<3600?Math.max(1,Math.round(s/60))+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.floor(s/86400)+' d ago';
@@ -1671,6 +1691,114 @@ function depsLayout(g){
  let maxY=0;const heads=[];
  DEP_COLS.forEach((types,ci)=>{let y=40;types.forEach(t=>{const a=by[t]||[];if(!a.length)return;heads.push({x:X0+ci*CW,y:y+10,t:t+' ('+a.length+')'});y+=18;a.forEach(n=>{pos[n.key]={x:X0+ci*CW,y,c:ci};y+=H+GAP});y+=14});maxY=Math.max(maxY,y)});
  return {pos,heads,W,H,w:X0*2+DEP_COLS.length*CW-(CW-W),h:maxY+10}}
+
+// ---------------------------------------------------------------- job timeline
+const HR={};
+function mergeJobs(rows){rows.forEach(j=>HX[j.jobid]=j);const have=new Set((cache.jobs||[]).map(j=>String(j.jobid)));cache.jobs=(cache.jobs||[]).concat(rows.filter(j=>!have.has(String(j.jobid))))}
+async function needRange(days,cb){
+ if(HR[days]==='loading'||(HR[days]&&Date.now()-HR[days]<6e4))return;HR[days]='loading';
+ try{mergeJobs(await get('jobrange?days='+days));HR[days]=Date.now();cb()}catch(e){delete HR[days];toast('Could not load '+days+' days of jobs: '+e.message)}}
+const TL={p:24,g:'name',up:true,res:''};
+try{Object.assign(TL,JSON.parse(localStorage.getItem('tl')||'{}'))}catch(e){}
+const tlSave=()=>{try{localStorage.setItem('tl',JSON.stringify(TL))}catch(e){}};
+function tlRender(){
+ const now=Date.now(),span=TL.p*36e5,t0=now-span,t1=now+(TL.up?(TL.p>=336?14*864e5:Math.max(span*0.25,12*36e5)):span*0.02),W=t1-t0;
+ const q=($('#filter').value||'').trim().toLowerCase(),gk=TL.g;
+ const bars=[];
+ (cache.jobs||[]).forEach(j=>{
+  const s=T0(j.starttime).getTime();if(!(s>0))return;const run=active(j.jobstatus);
+  let e=run?now:(j.endtime?T0(j.endtime).getTime():s+6e4);if(!(e>=s))e=s+6e4;
+  if(e<t0||s>t1)return;
+  const c=run?'run':rcls(j.jobstatus);if(TL.res&&(TL.res=='bad'?!(c=='fail'||c=='warn'):c!=TL.res))return;
+  bars.push({s,e,c,j,key:j[gk]||'?'})});
+ if(TL.up&&!TL.res)(cache.scheduled||[]).forEach(r=>{const s=T0(r.date).getTime();if(s>now&&s<=t1)bars.push({s,e:s+9e5,c:'plan',j:r,key:r[gk]||r.name||'?'})});
+ const rows=bars.filter(b=>!q||(String(b.j.name)+' '+String(b.j.client||'')).toLowerCase().includes(q));
+ const lanes={};rows.forEach(b=>(lanes[b.key]=lanes[b.key]||[]).push(b));
+ const keys=Object.keys(lanes).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ // pack overlapping bars of one lane into sub rows
+ keys.forEach(k=>{const ends=[];lanes[k].sort((a,b)=>a.s-b.s).forEach(b=>{let i=ends.findIndex(x=>x<=b.s);if(i<0){i=ends.length;ends.push(0)}ends[i]=Math.max(b.e,b.s+W/400);b.row=i});lanes[k].n=ends.length});
+ const stepH=TL.p<=12?1:TL.p<=24?2:TL.p<=48?4:TL.p<=336?24:48,step=stepH*36e5;
+ const ticks=[];for(let t=Math.ceil(t0/step)*step;t<t1;t+=step){const d=new Date(t);ticks.push([ (t-t0)/W*100, stepH>=24?d.toLocaleDateString(undefined,{day:'2-digit',month:'2-digit'}):d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(d.getHours()<stepH?' '+d.toLocaleDateString(undefined,{day:'2-digit',month:'2-digit'}):'')])}
+ const nowPct=(now-t0)/W*100,fmt=ms=>new Date(ms).toLocaleString([],{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+ const cnt=k=>bars.filter(b=>b.c==k).length;
+ $('#summary').innerHTML=`<div class="dnote fbar" style="flex-basis:100%"><b>Timeline</b>
+  <label>Period <select id="tlP">${[[6,'6 hours'],[12,'12 hours'],[24,'24 hours'],[48,'48 hours'],[168,'7 days'],[336,'14 days'],[720,'1 month']].map(x=>`<option value="${x[0]}" ${TL.p==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>
+  <label>One lane per <select id="tlG"><option value="name" ${gk=='name'?'selected':''}>job</option><option value="client" ${gk=='client'?'selected':''}>client</option></select></label>
+  <label>Show <select id="tlR">${[['','all runs'],['bad','warnings and failures'],['fail','failed only'],['run','running only']].map(x=>`<option value="${x[0]}" ${TL.res==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>
+  <label><input type="checkbox" id="tlU" ${TL.up?'checked':''}> upcoming (scheduler)</label>
+  <span>${keys.length} lanes, ${rows.length} runs &mdash; ${cnt('ok')} ok, ${cnt('warn')} warning, ${cnt('fail')} failed, ${cnt('run')} running${cnt('plan')?' &mdash; <b class="tlplan">'+cnt('plan')+' upcoming runs</b>':''}</span><span class="tleg"><i class="tlb ok"></i>ok <i class="tlb warn"></i>warning <i class="tlb fail"></i>failed <i class="tlb run"></i>running <i class="tlb plan"></i>upcoming</span></div>`;
+ const lane=k=>{const L=lanes[k],hh=L.n*16+8;return `<div class="tlr" style="height:${hh}px"><div class="tll" title="${qa(k)}">${esc(k)}</div><div class="tlt">${L.map(b=>{
+   const l=Math.max(0,(b.s-t0)/W*100),r=Math.min(100,(b.e-t0)/W*100),j=b.j;
+   const tip=b.c=='plan'?`Planned: ${j.name} (${j.level||''}) ${j.date}`:`#${j.jobid} ${j.name} - ${(ST[j.jobstatus]&&ST[j.jobstatus][0])||j.jobstatus}\n${fmt(b.s)} - ${b.c=='run'?'running':fmt(b.e)} (${Math.max(1,Math.round((b.e-b.s)/6e4))} min)\n${j.client||''} ${fmtB(j.jobbytes||0)}`;
+   return `<i class="tlb ${b.c}${sel&&sel.jobid&&b.j.jobid==sel.jobid?' on':''}" ${b.c=='plan'?'':`data-j="${j.jobid}"`} style="left:${l}%;width:calc(${Math.max(0,r-l)}% + 0px);top:${4+b.row*16}px" title="${qa(tip)}"></i>`}).join('')}</div></div>`};
+ $('#tablewrap').innerHTML=`<div class="tl"><div class="tlr tlax"><div class="tll"></div><div class="tlt">${ticks.map(t=>`<span style="left:${t[0]}%">${esc(t[1])}</span>`).join('')}</div></div>
+  <div class="tlbody"><div class="tlgrid"><div class="tll"></div><div class="tlt">${ticks.map(t=>`<b style="left:${t[0]}%"></b>`).join('')}<s style="left:${nowPct}%"><em>upcoming &#9654;</em></s><u style="left:${nowPct}%" title="now"></u></div></div>
+  ${keys.length?keys.map(lane).join(''):'<div class="empty" style="padding:20px">No runs in this period'+(q?' matching &quot;'+esc(q)+'&quot;':'')+'.</div>'}</div></div>`;
+ const P=$('#tlP');P.onchange=()=>{TL.p=+P.value;tlSave();tlRender()};$('#tlG').onchange=e=>{TL.g=e.target.value;tlSave();tlRender()};$('#tlR').onchange=e=>{TL.res=e.target.value;tlSave();tlRender()};
+ $('#tlU').onchange=async e=>{TL.up=e.target.checked;tlSave();if(TL.up&&!(cache.scheduled||[]).length)try{cache.scheduled=await get('scheduled')}catch(x){}tlRender()};
+ if(TL.p>24)needRange(Math.ceil(TL.p/24),tlRender);
+ $('#tablewrap').onclick=e=>{const b=e.target.closest('.tlb[data-j]');if(!b||view!='timeline')return;const j=(cache.jobs||[]).find(x=>x.jobid==b.dataset.j);if(j){sel=Object.assign({},j);sel._k=rk(sel);tlRender();detail()}};
+}
+
+// ---------------------------------------------------------------- analytics
+const AN={days:30,bk:true,sk:'bytes',sd:-1};
+try{Object.assign(AN,JSON.parse(localStorage.getItem('an')||'{}'))}catch(e){}
+const anSave=()=>{try{localStorage.setItem('an',JSON.stringify(AN))}catch(e){}};
+function anRender(){
+ const now=Date.now(),lim=now-AN.days*864e5,q=($('#filter').value||'').trim().toLowerCase();
+ const all=(cache.jobs||[]).filter(j=>T0(j.starttime).getTime()>=lim&&!active(j.jobstatus)&&(!AN.bk||(j.type||'B')=='B')&&(!q||(j.name+' '+(j.client||'')).toLowerCase().includes(q)));
+ const dur=j=>validT(j.starttime)&&validT(j.endtime)?Math.max(0,(T0(j.endtime)-T0(j.starttime))/1000):0;
+ const by={};all.forEach(j=>{const o=by[j.name]=by[j.name]||{name:j.name,client:j.client||'',runs:[],ok:0,warn:0,fail:0,canc:0,bytes:0,secs:0,files:0,rb:0,rs:0};
+  o.runs.push(j);const c=rcls(j.jobstatus);c=='ok'?o.ok++:c=='warn'?o.warn++:c=='fail'?o.fail++:o.canc++;
+  const d=dur(j),b=+j.jobbytes||0;o.bytes+=b;o.files+=+j.jobfiles||0;if(d>0&&b>0){o.secs+=d;o.rb+=b}});
+ const half=(o,f)=>{const r=o.runs.slice().sort((a,b)=>a.starttime>b.starttime?1:-1);if(r.length<4)return null;const m=Math.floor(r.length/2),av=a=>a.reduce((s,x)=>s+f(x),0)/a.length,A=av(r.slice(0,m)),B=av(r.slice(m));return A>0?(B-A)/A*100:null};
+ const rows=Object.values(by).map(o=>{o.n=o.runs.length;o.okp=o.n?(o.ok+o.warn)/o.n*100:0;const ds=o.runs.map(dur).filter(x=>x>0);o.avgd=ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:0;o.maxd=Math.max(0,...ds);
+  o.avgb=o.n?o.bytes/o.n:0;o.rate=o.secs?o.rb/o.secs:0;o.tb=half(o,x=>+x.jobbytes||0);o.td=half(o,dur);o.last=o.runs.slice().sort((a,b)=>a.starttime<b.starttime?1:-1)[0];return o});
+ const tot=rows.reduce((a,o)=>{a.n+=o.n;a.ok+=o.ok;a.warn+=o.warn;a.fail+=o.fail;a.bytes+=o.bytes;a.secs+=o.secs;a.rb+=o.rb;return a},{n:0,ok:0,warn:0,fail:0,bytes:0,secs:0,rb:0});
+ const card=(l,n,k)=>`<div class="card ${k||''}"><div class="n">${n}</div>${l}</div>`;
+ const dayRuns={},dayB={},hm=Array.from({length:7},()=>Array(24).fill(0));
+ all.forEach(j=>{const d=T0(j.starttime),k=j.starttime.slice(0,10),c=rcls(j.jobstatus);const o=dayRuns[k]=dayRuns[k]||{ok:0,warn:0,fail:0,o:0};o[c=='ok'?'ok':c=='warn'?'warn':c=='fail'?'fail':'o']++;dayB[k]=(dayB[k]||0)+(+j.jobbytes||0);hm[(d.getDay()+6)%7][d.getHours()]++});
+ const dk=[];for(let i=AN.days-1;i>=0;i--){dk.push(new Date(now-i*864e5).toISOString().slice(0,10))}
+ // local-date keys (toISOString is UTC): rebuild with local dates
+ const lk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const days=[];for(let i=AN.days-1;i>=0;i--)days.push(lk(new Date(now-i*864e5)));
+ const mx=Math.max(1,...days.map(k=>{const o=dayRuns[k];return o?o.ok+o.warn+o.fail+o.o:0})),mb=Math.max(1,...days.map(k=>dayB[k]||0)),hmx=Math.max(1,...hm.flat());
+ const wide=days.length>45;
+ const bars=days.map(k=>{const o=dayRuns[k]||{ok:0,warn:0,fail:0,o:0},t=o.ok+o.warn+o.fail+o.o,H=t/mx*100;return `<div class="anc" title="${k}: ${t} runs (${o.ok} ok, ${o.warn} warning, ${o.fail} failed)"><i style="height:${H}%;background:linear-gradient(#d03a3a ${o.fail/(t||1)*100}%,#e0a21a 0 ${(o.fail+o.warn)/(t||1)*100}%,#2e9e5b 0)"></i></div>`}).join('');
+ const bb=days.map(k=>`<div class="anc" title="${k}: ${fmtB(dayB[k]||0)}"><i style="height:${(dayB[k]||0)/mb*100}%;background:#2f7fd0"></i></div>`).join('');
+ const axis=`<div class="anax"><span>${days[0].slice(5)}</span><span>${days[Math.floor(days.length/2)].slice(5)}</span><span>${days[days.length-1].slice(5)}</span></div>`;
+ const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ const heat=`<div class="anhm"><div></div>${[...Array(24).keys()].map(x=>`<b>${x%3==0?x:''}</b>`).join('')}${hm.map((r,i)=>`<b>${WD[i]}</b>`+r.map((v,x)=>`<i title="${WD[i]} ${x}:00 &ndash; ${v} job starts" style="background:rgba(47,127,208,${v?0.12+0.88*v/hmx:0.04})"></i>`).join('')).join('')}</div>`;
+ const pc=(v)=>v==null?'':`<span style="color:${v>25?'#d03a3a':v<-25?'#2e9e5b':'#5a6b80'}">${v>0?'+':''}${Math.round(v)}%</span>`;
+ const K={name:o=>o.name.toLowerCase(),client:o=>o.client.toLowerCase(),n:o=>o.n,okp:o=>o.okp,fail:o=>o.fail,avgd:o=>o.avgd,maxd:o=>o.maxd,avgb:o=>o.avgb,bytes:o=>o.bytes,rate:o=>o.rate,tb:o=>o.tb==null?-1e9:o.tb,td:o=>o.td==null?-1e9:o.td};
+ const f=K[AN.sk]||K.bytes;rows.sort((a,b)=>(f(a)>f(b)?1:f(a)<f(b)?-1:0)*AN.sd);
+ const TH=[['name','Job'],['client','Client'],['n','Runs'],['okp','Success'],['fail','Failed'],['avgd','Avg duration'],['maxd','Longest'],['avgb','Avg size'],['bytes','Total size'],['rate','Avg rate'],['tb','Size trend'],['td','Duration trend']];
+ // insights
+ const ins=[];
+ rows.filter(o=>o.n>=3&&o.fail/o.n>=0.2).sort((a,b)=>b.fail/b.n-a.fail/a.n).slice(0,5).forEach(o=>ins.push(['err',`<b>${esc(o.name)}</b> failed ${o.fail} of ${o.n} runs (${Math.round(o.fail/o.n*100)}%)`]));
+ rows.filter(o=>o.td!=null&&o.td>50&&o.avgd>300).sort((a,b)=>b.td-a.td).slice(0,5).forEach(o=>ins.push(['warn',`<b>${esc(o.name)}</b> takes ${Math.round(o.td)}% longer than in the first half of the period (avg ${fmtDur(o.avgd)})`]));
+ rows.filter(o=>o.tb!=null&&o.tb>50&&o.avgb>2**28).sort((a,b)=>b.tb-a.tb).slice(0,5).forEach(o=>ins.push(['warn',`<b>${esc(o.name)}</b> grows: +${Math.round(o.tb)}% data per run (avg ${fmtB(o.avgb)})`]));
+ rows.filter(o=>o.tb!=null&&o.tb<-50&&o.avgb>2**28).slice(0,3).forEach(o=>ins.push(['',`<b>${esc(o.name)}</b> backs up ${Math.round(-o.tb)}% less data per run than before (check the FileSet?)`]));
+ const top=(k,l,fm)=>{const t=rows.slice().sort((a,b)=>b[k]-a[k]).slice(0,5).filter(o=>o[k]>0);return `<div class="antop"><h4>${l}</h4>${t.map(o=>`<div><span>${esc(o.name)}</span><b>${fm(o[k])}</b></div>`).join('')||'<i>no data</i>'}</div>`};
+ $('#summary').innerHTML=`<div class="dnote fbar" style="flex-basis:100%"><b>Analytics</b>
+  <label>Period <select id="anD">${[7,14,30,90,180].map(d=>`<option value="${d}" ${AN.days==d?'selected':''}>${d} days</option>`).join('')}</select></label>
+  <label><input type="checkbox" id="anB" ${AN.bk?'checked':''}> backup jobs only</label>
+  <span>${tot.n} runs of ${rows.length} jobs${q?' (filter: &quot;'+esc(q)+'&quot;)':''}${HR[AN.days]=='loading'?' &mdash; loading...':''}</span></div>`;
+ $('#tablewrap').innerHTML=`<div class="an">
+  <div class="ancards">${card('Runs',tot.n)}${card('Success rate',tot.n?((tot.ok+tot.warn)/tot.n*100).toFixed(1)+'%':'-',tot.fail?'warn':'ok')}${card('Failed runs',tot.fail,tot.fail?'err':'ok')}${card('Data backed up',fmtB(tot.bytes))}${card('Avg throughput',tot.secs?fmtB(tot.rb/tot.secs)+'/s':'-')}${card('Total runtime',fmtDur(tot.secs))}${card('Runs per day',(tot.n/AN.days).toFixed(1))}</div>
+  <div class="angrid"><div><h4>Runs per day <span class="anleg"><i style="background:#2e9e5b"></i>ok <i style="background:#e0a21a"></i>warning <i style="background:#d03a3a"></i>failed</span></h4><div class="anch ${wide?'w':''}">${bars}</div>${axis}</div>
+   <div><h4>Data per day</h4><div class="anch ${wide?'w':''}">${bb}</div>${axis}</div>
+   <div><h4>When do jobs start? (weekday x hour)</h4>${heat}</div></div>
+  <div class="angrid3">${top('bytes','Most data',fmtB)}${top('maxd','Longest run',fmtDur)}${top('fail','Most failures',v=>v)}${top('rate','Fastest average rate',v=>fmtB(v)+'/s')}</div>
+  <h4>Needs attention</h4><div class="anins">${ins.length?ins.map(x=>`<div class="${x[0]}">${x[1]}</div>`).join(''):'<div class="ok">Nothing striking: no job fails often, and none got much slower or bigger.</div>'}</div>
+  <h4>All jobs <span style="font-weight:400;color:#5a6b80;font-size:11px">(click a header to sort, a row to open its history; trends compare the newer with the older half of the runs)</span></h4>
+  <table class="antab"><thead><tr>${TH.map(t=>`<th data-ak="${t[0]}">${t[1]}${AN.sk==t[0]?(AN.sd>0?' &#9650;':' &#9660;'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(o=>`<tr data-an="${qa(o.name)}"><td>${esc(o.name)}<td>${esc(o.client)}<td>${o.n}<td>${o.okp.toFixed(0)}%<td>${o.fail||''}<td>${o.avgd?fmtDur(o.avgd):''}<td>${o.maxd?fmtDur(o.maxd):''}<td>${fmtB(o.avgb)}<td>${fmtB(o.bytes)}<td>${o.rate?fmtB(o.rate)+'/s':''}<td>${pc(o.tb)}<td>${pc(o.td)}</tr>`).join('')||'<tr><td colspan="12" class="empty">No runs in this period.</tr>'}</tbody></table></div>`;
+ $('#anD').onchange=e=>{AN.days=+e.target.value;anSave();anRender()};$('#anB').onchange=e=>{AN.bk=e.target.checked;anSave();anRender()};
+ document.querySelectorAll('.antab th').forEach(t=>t.onclick=()=>{AN.sd=AN.sk==t.dataset.ak?-AN.sd:(t.dataset.ak=='name'||t.dataset.ak=='client'?1:-1);AN.sk=t.dataset.ak;anSave();anRender()});
+ document.querySelectorAll('.antab tbody tr[data-an]').forEach(t=>t.onclick=()=>{RF.hist.job=t.dataset.an;RF.hist.client=RF.hist.type=RF.hist.level=RF.hist.days='';rfSave('hist');recF='all';view='recover';sel=null;load()});
+ if(AN.days>1)needRange(AN.days,anRender);
+}
+
 function depsRender(){
  const blocks=cache['config/all']||[],g=depsBuild(blocks),L=depsLayout(g),f=($('#filter').value||'').toLowerCase();
  if(depSel&&!g.nodes[depSel])depSel=null;
@@ -1722,6 +1850,7 @@ const fdt=s=>{if(!s)return'';const d=T0(s);return `${pad(d.getDate())}.${pad(d.g
 const fdur=sec=>{sec=Math.round(sec);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);return (d?d+' days ':'')+`${pad(h)}:${pad(m)}:${pad(sec%60)}`};
 const fsz=n=>{n=+n||0;const u=['B','KB','MB','GB','TB','PB'];let i=0;while(n>=1024&&i<5){n/=1024;i++}return (n>=100||!i?Math.round(n):n.toFixed(1))+' '+u[i]};
 const dur=j=>Math.max(0,((j.endtime?T0(j.endtime):new Date())-T0(j.starttime))/1000);
+const rateAvgTxt=j=>{if(j.jobstatus!='R')return '';if(+j.jobrate_avg>0)return fsz(j.jobrate_avg)+'/s';const d=dur(j);return d>5&&+j.jobbytes?fsz(j.jobbytes/d)+'/s':''};
 const rateTxt=j=>{if(j.jobstatus=='R'&&+j.jobrate>0)return fsz(j.jobrate)+'/s';const d=dur(j);return d>5&&+j.jobbytes?fsz(j.jobbytes/d)+'/s':''};
 const sico=c=>c=='R'?'<i class="ni run" title="In progress">&#9679;</i>':'TW'.includes(c)?'<i class="ni ok" title="Succeeded">&#10003;</i>':'Efe'.includes(c)?'<i class="ni bad" title="Failed">&times;</i>':'<i class="ni q" title="Queued">&#8226;</i>';
 const pane=(id,title,body,tabs)=>`<div class="npane" id="${id}"><div class="nphead"><b>${title}</b><span class="nctl">&#9633;&#9707;&#10005;</span></div><div class="nbody">${body}</div>${tabs?`<div class="nptabs">${tabs}</div>`:''}</div>`;
@@ -1750,7 +1879,7 @@ function actTable(){
 function sesTable(rows){
  const mxd=Math.max(1,...rows.map(dur)),mxs=Math.max(1,...rows.map(j=>+j.jobbytes||0));
  return ntable('ses',[['client','Client Name',v=>`<i class="cli"></i>${esc(v)}`],['name','Save Set'],['type','Policy',v=>v=='R'?'Recover':'Backups'],['pool','Group'],['level','Level',v=>LVN[v]||v],['starttime','Start Time',v=>fdt(v)],
-  ['_d','Duration',(v,r)=>`<span class="nr">${fdur(dur(r))}</span><span class="nbar"><i style="width:${dur(r)/mxd*100}%"></i></span>`,'r'],['storage','Device'],['_r','Throughput',(v,r)=>rateTxt(r),'r'],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE'),'r'],
+  ['_d','Duration',(v,r)=>`<span class="nr">${fdur(dur(r))}</span><span class="nbar"><i style="width:${dur(r)/mxd*100}%"></i></span>`,'r'],['storage','Device'],['_r','Throughput',(v,r)=>rateTxt(r),'r'],['_ra','Avg. throughput',(v,r)=>rateAvgTxt(r),'r'],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE'),'r'],
   ['jobbytes','Saved',(v,r)=>`<span class="nr">${fsz(v)}</span><span class="nbar"><i style="width:${(+v||0)/mxs*100}%"></i></span>`,'r']],rows)}
 
 function devTable(){
