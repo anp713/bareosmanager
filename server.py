@@ -20,7 +20,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "1.7.1"
+VERSION = "1.6.0"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -560,125 +560,31 @@ def devices_live():
     return DEV_CACHE["v"]
 
 
-SCHED_DATE = re.compile(r"\b(\w{3})\s+(\d{1,2})-(\w{3})-(\d{2,4})\s+(\d{1,2}:\d{2}(?::\d{2})?)\b")
-
-
-def _sched_dt(m):
-    for fmt in ("%d-%b-%y %H:%M:%S", "%d-%b-%y %H:%M", "%d-%b-%Y %H:%M:%S", "%d-%b-%Y %H:%M"):
-        try:
-            return datetime.strptime(f"{m.group(2)}-{m.group(3)}-{m.group(4)} {m.group(5)}", fmt)
-        except ValueError:
-            pass
-    return None
-
-
-def parse_sched_jobs(text):
-    """'Scheduler Jobs:' section -> {schedule: [jobs]} (schedule at column 0, jobs indented below it)."""
-    res, cur, on = {}, None, False
-    for line in text.splitlines():
-        low = line.strip().lower()
-        if low.startswith("scheduler jobs"):
-            on, cur = True, None
-            continue
-        if low.startswith("scheduler preview"):
-            on, cur = False, None
-            continue
-        if not on or not low or set(low) <= set("=-"):
-            continue
-        if low.startswith("schedule") and "jobs" in low and "trigger" in low:
-            continue
-        toks = line.split()
-        if not line[:1].isspace():
-            cur = toks[0]
-            res.setdefault(cur, [])
-            toks = toks[1:]
-        if cur is None:
-            continue
-        # a "(disabled)" marker belongs to the job before it: drop that job
-        for t in toks:
-            if t.strip("()").lower() == "disabled":
-                if res[cur] and not line[:1].isspace() or res[cur]:
-                    res[cur].pop() if res[cur] else None
-            else:
-                res[cur].append(t)
-    return res
-
-
-def _job_info(name, blocks, defs):
-    def val(txt, key):
-        m = re.search(r"(?im)^\s*" + key + r"\s*=\s*\"?([^\"\n#]+?)\"?\s*$", txt)
-        return m.group(1).strip() if m else ""
-    b = blocks.get(name)
-    if not b:
-        return {}
-    d = defs.get(val(b, "JobDefs"), "")
-    r = {k: (val(b, k) or val(d, k)) for k in ("Type", "Level", "Priority", "Enabled")}
-    r["off"] = r["Enabled"].lower() in ("no", "false", "0", "off")
-    return r
-
-
-def parse_scheduler(text, blocks=None, defs=None, off_sched=()):
-    """Parse `status scheduler`. Two layouts: (a) classic lines 'Level Type Pri Scheduled Job Schedule';
-    (b) 'Scheduler Preview' lines 'Date Schedule Overrides' plus a 'Scheduler Jobs' section that maps
-    schedule -> jobs; then every run is expanded to one row per job."""
-    sj = parse_sched_jobs(text)
-    blocks, defs = blocks or {}, defs or {}
-    out, seen = [], set()
-    for line in text.splitlines():
-        m = SCHED_DATE.search(line)
-        if not m:
-            continue
-        left, right = line[:m.start()].split(), line[m.end():].split()
-        if not right:
-            continue
-        dt = _sched_dt(m)
-        if not dt:
-            continue
-        ds = dt.strftime("%Y-%m-%d %H:%M:%S")
-        if not left and sj:
-            sched, ov = right[0], " ".join(right[1:])
-            lv = re.search(r"Level=(\w+)", ov)
-            if sched in off_sched:
-                continue
-            for job in sj.get(sched, []):
-                if (job, dt) in seen:
-                    continue
-                inf = _job_info(job, blocks, defs)
-                if inf.get("off"):
-                    continue
-                seen.add((job, dt))
-                out.append({"name": job, "level": lv.group(1) if lv else inf.get("Level", ""),
-                            "type": inf.get("Type", ""), "priority": _n(inf.get("Priority")),
-                            "schedule": sched, "date": ds})
-            continue
-        pri = int(left.pop()) if left and left[-1].isdigit() else 0
-        typ = left.pop() if left else ""
-        level = left.pop() if left else ""
-        job, sched = right[0], (right[1] if len(right) > 1 else "")
-        if (job, dt) in seen or _job_info(job, blocks, defs).get("off"):
-            continue
-        seen.add((job, dt))
-        out.append({"name": job, "level": level, "type": typ, "priority": pri, "schedule": sched, "date": ds})
-    out.sort(key=lambda r: r["date"])
-    return out
+SCHED_RE = re.compile(r"^\s*(\S+)\s+(\S+)\s+(\d+)\s+(\w{3}\s+\d{1,2}-\w{3}-\d{2,4}\s+\d{1,2}:\d{2})\s+(\S+)\s*(\S*)\s*$")
 
 
 def scheduler():
     """`status scheduler` gives no JSON on some versions, so parse the text table."""
     p = _srun(shlex.split(CFG["bconsole"]), input="status scheduler days=14\nquit\n",
                        capture_output=True, text=True, timeout=60)
-    blocks, defs, off = {}, {}, set()
-    try:
-        for bl in config_blocks("schedules"):
-            if re.search(r"(?im)^\s*Enabled\s*=\s*\"?(no|false|0)\b", bl["text"]):
-                off.add(bl["name"])
-        for bl in config_blocks("jobs"):
-            blocks[bl["name"]] = bl["text"]
-        for bl in config_blocks("jobdefs"):
-            defs[bl["name"]] = bl["text"]
-    except Exception:
-        pass
-    return parse_scheduler(p.stdout, blocks, defs, off)
+    out = []
+    for line in p.stdout.splitlines():
+        m = SCHED_RE.match(line)
+        if not m:
+            continue
+        level, typ, pri, when, job, sched = m.groups()
+        when = re.sub(r"\s+", " ", when)
+        dt = None
+        for fmt in ("%a %d-%b-%y %H:%M", "%a %d-%b-%Y %H:%M"):
+            try:
+                dt = datetime.strptime(when, fmt)
+                break
+            except ValueError:
+                pass
+        if dt:
+            out.append({"name": job, "level": level, "type": typ, "priority": int(pri),
+                        "schedule": sched, "date": dt.strftime("%Y-%m-%d %H:%M:%S")})
+    return out
 
 
 # ---------------------------------------------------------------- pools / volumes / storages: more detail
@@ -898,27 +804,6 @@ def volume_detail(name):
     r = bconsole([f'llist volume="{name}"'], timeout=60)
     rows = _flat_rows(r[0] if r else [])
     return next((x for x in rows if isinstance(x, dict) and x.get("volumename") == name), {})
-
-
-def job_history(name):
-    """Full history of ONE job. The general job list only holds the newest 500 jobs of all jobs together,
-    so a job that runs rarely (or a busy catalog) can be missing there."""
-    if not SAFE.match(name or ""):
-        raise ValueError("invalid job name")
-    if CFG["demo"]:
-        return [j for j in D["jobs"] if j["name"] == name]
-    r = bconsole([f'list jobs jobname="{name}" limit=500', f'llist jobs jobname="{name}" limit=500'], timeout=90)
-    lst = [x for x in _flat_rows(r[0] if r else []) if isinstance(x, dict)]
-    for x in _flat_rows(r[1] if len(r) > 1 else []):
-        if isinstance(x, dict):
-            for e in (x.get("realendtime"), x.get("endtime")):
-                if e and not str(e).startswith("0000"):
-                    ENDT[str(x.get("jobid"))] = e
-                    break
-    for j in lst:
-        if not j.get("endtime") and str(j.get("jobid")) in ENDT:
-            j["endtime"] = ENDT[str(j.get("jobid"))]
-    return lst
 
 
 def live(kind):
@@ -1408,18 +1293,6 @@ TYPE_DIR = {"Job": "job", "JobDefs": "jobdefs", "Client": "client", "FileSet": "
             "User": "user", "Counter": "counter"}
 
 
-def _test_out(t):
-    """Output and success flag of the director config test; adds a hint when the failure is about the service user, not the configuration."""
-    out, ok = (t.stdout + t.stderr).strip(), t.returncode == 0
-    if not ok and re.search(r"Peer authentication failed|Unable to connect to PostgreSQL|Could not open Catalog", out):
-        out += ("\n\nHINT: the configuration itself may be fine. The test runs as the service user and cannot log in to the catalog database "
-                "(PostgreSQL peer authentication). See the README section 'The config test needs catalog access' (pg_ident map for the service user).")
-    elif not ok and re.search(r"Permission denied|Read-only file system", out):
-        out += ("\n\nHINT: the test could not write its log or spool files as the service user. Check the unit's ReadWritePaths and the permissions of "
-                "/var/log/bareos (README, 'The config test needs catalog access').")
-    return out, ok
-
-
 def cfg_create(b, handler):
     """Create a new resource as <config_dir>/<type>/<name>.conf, check it with the director, then reload."""
     if not edit_enabled():
@@ -1462,7 +1335,7 @@ def cfg_create(b, handler):
     out, ok, warn = "", True, ""
     try:
         t = _srun(shlex.split(CFG["dir_test"]), capture_output=True, text=True, timeout=60)
-        out, ok = _test_out(t)
+        out, ok = (t.stdout + t.stderr).strip(), t.returncode == 0
     except (FileNotFoundError, OSError):
         warn = "The configuration could not be syntax-checked (test command not found); the director checks it again on reload."
     if not ok:
@@ -1532,7 +1405,7 @@ def cfg_delete(b, handler):
     out, ok, warn = "", True, ""
     try:
         t = _srun(shlex.split(CFG["dir_test"]), capture_output=True, text=True, timeout=60)
-        out, ok = _test_out(t)
+        out, ok = (t.stdout + t.stderr).strip(), t.returncode == 0
     except (FileNotFoundError, OSError):
         warn = "The configuration could not be syntax-checked (test command not found); the director checks it again on reload."
     if not ok:
@@ -1597,7 +1470,8 @@ def cfg_edit_save(b, handler):
     out, ok, warn = "", True, ""
     try:
         t = _srun(shlex.split(CFG["dir_test"]), capture_output=True, text=True, timeout=60)
-        out, ok = _test_out(t)
+        out = (t.stdout + t.stderr).strip()
+        ok = t.returncode == 0
     except (FileNotFoundError, OSError):
         warn = "The configuration could not be syntax-checked (test command not found); the director checks it again on reload."
     if not ok:
@@ -1909,7 +1783,7 @@ def cfg_restore(b, handler):
     out, ok, warn = "", True, ""
     try:
         t = _srun(shlex.split(CFG["dir_test"]), capture_output=True, text=True, timeout=60)
-        out, ok = _test_out(t)
+        out, ok = (t.stdout + t.stderr).strip(), t.returncode == 0
     except (FileNotFoundError, OSError):
         warn = "The configuration could not be syntax-checked (test command not found); the director checks it again on reload."
     if not ok:
@@ -2855,12 +2729,6 @@ class H(BaseHTTPRequestHandler):
             if kind == "volumesummary":
                 try:
                     return self._send(200, volume_summary())
-                except Exception as e:
-                    return self._send(500, {"error": str(e)})
-            if kind.startswith("jobhist/"):
-                try:
-                    from urllib.parse import unquote
-                    return self._send(200, job_history(unquote(kind[8:])))
                 except Exception as e:
                     return self._send(500, {"error": str(e)})
             if kind.startswith("volume/"):
