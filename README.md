@@ -13,8 +13,8 @@ plain JavaScript in the browser, no build step, no database of its own. It talks
 
 | Area | Features |
 |---|---|
-| **View** | NMC-style and Bareos-style interface; running jobs with SD reconciliation, job history, job log and status, alerts, scheduler, messages |
-| **Reports** | backup report (every saved path in its own row, duration bars), FileSet folders incl. excluded ones, success/failure |
+| **View** | one interface with Bareos terms and the NMC names beside them (switchable: Bareos + NMC, NMC + Bareos, Bareos only) and absolute or relative times; running jobs with SD reconciliation and average throughput, job history with filters (job, client, type, level, period) and the full history of any single job, job log (newest line first for running jobs), alerts, **scheduler** (agenda, load per hour, by schedule, table), **timeline** of job runs (6 h to 1 month, upcoming runs highlighted), messages |
+| **Reports** | backup report with filters (every saved path in its own row, duration bars), FileSet folders incl. excluded ones, **analytics** (success rate, data and throughput, runs per day, start-time heat map, slowest/biggest/failing jobs, trends), **storage report** (usage by pool/media type/status/age/device with filters, growth, top clients, rough time until full, volumes needing attention), **jobs without data** (successful runs that saved 0 bytes), success/failure |
 | **Storage** | storages, pools, volumes with usage, expiry and filters (paged, handles 50 000+ volumes) |
 | **Run** | run with level/pool/storage/client/FileSet/start time/priority, estimate, rerun, cancel, enable/disable job, client, schedule |
 | **Restore** | restore wizard (file browser, point-in-time, target client and path) |
@@ -37,9 +37,19 @@ Everything that writes is **off by default** and must be switched on with comman
 
 | | |
 |---|---|
-| ![Running jobs](docs/screenshots/running-jobs.png) | ![Backup report](docs/screenshots/backup-report.png) |
-| ![Volume actions](docs/screenshots/volume-actions.png) | ![Dependencies](docs/screenshots/dependencies.png) |
-| ![FileSet editor](docs/screenshots/fileset-editor.png) | ![Archive wizard](docs/screenshots/archive-wizard.png) |
+| ![Running jobs](docs/screenshots/running-jobs.png) | ![Job history](docs/screenshots/job-history.png) |
+| ![Scheduler agenda](docs/screenshots/scheduler.png) | ![Scheduler load](docs/screenshots/scheduler-load.png) |
+| ![Timeline](docs/screenshots/timeline.png) | ![Analytics](docs/screenshots/analytics.png) |
+| ![Backup report](docs/screenshots/backup-report.png) | ![Storage report](docs/screenshots/storage-report.png) |
+| ![Jobs without data](docs/screenshots/jobs-without-data.png) | ![Volume actions](docs/screenshots/volume-actions.png) |
+| ![Dependencies](docs/screenshots/dependencies.png) | ![FileSet editor](docs/screenshots/fileset-editor.png) |
+| ![Archive wizard](docs/screenshots/archive-wizard.png) | |
+
+## Display options
+
+* **Terms** (title bar): Bareos names with the NMC names beside them (default), NMC names first (also NMC level and status wording), or Bareos names only.
+* **Times** (title bar): absolute (`2026-12-21 10:29`) or relative (`3 h ago`, `in 9 h`); the exact time stays in the tooltip. Log text is never converted.
+* Both choices are stored in the browser.
 
 ## Quick start (try it without risk)
 
