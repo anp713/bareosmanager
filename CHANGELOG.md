@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0
+- New view Storage → Storage Report: "Storage used" moved out of the Backup Report into its own section (the Backup Report keeps a link).
+- More statistics: cards (used, volumes, append/full/purged, expired and recyclable, expiring within 7 days, errors/disabled), usage by pool (with limits), media type, volume status and age, storage devices with capacity, growth per day (30 days), top clients by data written, rough time until full, largest volumes and a needs-attention list.
+- Filters: pool, media type, storage, status and a volume-name text filter; cards, table rows and the clear button work as filters; all numbers follow the filter.
+
 ## 2.0.0
 - One interface instead of two: the separate NMC-style window is gone. The Bareos layout stays, and every menu entry and column header shows the NMC name beside the Bareos name ("Job  Workflow", "Volumes  Media"). A "Terms" switch in the title bar selects Bareos + NMC (default), NMC + Bareos (also NMC level and status wording) or Bareos only; the choice is remembered.
 - Removed the "Switch to NMC view" button and the old NMC code.
