@@ -52,8 +52,6 @@ dl{display:grid;grid-template-columns:160px 1fr;gap:3px 10px;margin:0}dt{color:#
 .msg{padding:2px 0}.msg.error{color:var(--err)}.msg.warning{color:#9a6b00}
 .chart{display:flex;align-items:flex-end;gap:3px;height:100px;border-bottom:1px solid #999;padding:4px 0}
 .chart div{flex:1;background:var(--blue2);min-width:4px;position:relative}.chart div.f{background:var(--err)}
-#bMode{font-size:11px;padding:2px 10px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.55)}
-#bMode:hover:not(:disabled){background:rgba(255,255,255,.3)}
 body.bareos{--blue:#2b2f36;--blue2:#e8731a;--bg:#f4f5f7;--hdr:#eceef1;font-family:"Helvetica Neue",Arial,sans-serif}
 body.bareos #titlebar{background:#23272e;border-bottom:3px solid #e8731a}
 body.bareos #menubar{display:none}
@@ -64,55 +62,13 @@ body.bareos .bar i{background:#e8731a}
 body.bareos tr.sel td{background:#fde6d3}
 body.bareos #tabs span.sel{border-top:2px solid #e8731a}
 
-#nmc{display:none;grid-template-rows:auto auto auto 1fr auto;height:100%;font:11px/1.3 "DejaVu Sans","Segoe UI",Tahoma,Arial,sans-serif;background:#dde1ee;color:#111}
-#ntitle{background:#fff;text-align:center;padding:5px;font-size:13px;border-bottom:1px solid #c9ccd6}
-#ntop{background:#0a74c4;height:60px;display:flex;align-items:stretch;color:#fff}
-.nbrand{width:270px;display:flex;align-items:center;gap:12px;padding-left:22px;font-size:22px}
-.nbrand b{letter-spacing:1px}.nbrand span{font-weight:300;font-size:19px;border-left:1px solid rgba(255,255,255,.55);padding-left:14px}
-#ntabs{display:flex}#ntabs span{display:flex;align-items:center;padding:0 24px;font-size:15px;cursor:pointer}
-#ntabs span.on{background:#0a559a;font-weight:600}#ntabs span:hover:not(.on){background:#0b64ad}
-.nuser{margin-left:auto;display:flex;align-items:center;gap:12px;padding-right:18px;font-size:13px}
-.nuser button{font-size:11px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.6)}
-#nmenu{background:#f3f3f3;border-bottom:1px solid #c9ccd6;display:flex;height:24px;align-items:center}
-#nmenu span{padding:4px 10px;cursor:default}#nmenu span:hover{background:#cfe0f5}
-#nwin{min-height:0;padding:3px 4px 0;display:grid;gap:3px;overflow:hidden}
-#nwin.mon{grid-template-rows:1fr 1.15fr 1.4fr 1fr}#nwin.gen{grid-template-rows:1fr}
-.npane{display:grid;grid-template-rows:auto 1fr auto;min-height:0;background:#fff;border:1px solid #b9c0d4}
-.nphead{background:#cdd4e8;padding:4px 6px;display:flex;justify-content:space-between;font-size:11px}
-.nctl{letter-spacing:7px;color:#444}.nbody{overflow:auto;min-height:0}
-.nptabs{background:#dde1ee;border-top:1px solid #b9c0d4;padding:3px 8px 0;display:flex;gap:2px}
-.nptabs button{border:1px solid #9aa4bd;border-bottom:0;background:#ecedf4;padding:3px 10px;font-size:11px;border-radius:3px 3px 0 0}
-.nptabs button.on{background:#fff;font-weight:600}
-table.nt{border-collapse:collapse;width:100%}
-.nt th{background:#fff;border-right:1px solid #d5d9e6;border-bottom:1px solid #d5d9e6;padding:2px 6px;font-weight:normal;text-align:left;position:sticky;top:0;white-space:nowrap;cursor:pointer;z-index:1}
-.nt td{padding:2px 6px;white-space:nowrap;height:22px;border:0}
-.nt tbody tr:nth-child(even) td{background:#f1f3f9}.nt tr.sel td{background:#c6d9f1!important}
-.nt .r{text-align:right}
-.ni{display:inline-block;width:16px;height:16px;line-height:15px;text-align:center;font-style:normal;font-size:12px;border-radius:50%;color:#fff;vertical-align:middle}
-.ni.run{background:#1357a6}.ni.ok{background:#fff;color:#2e8b3d;border:1px solid #5a9a64;border-radius:2px;font-weight:bold}
-.ni.bad{background:#d8232a;font-weight:bold}.ni.q{background:#8a96a8}
-.nbar{display:inline-block;width:70px;height:12px;border:1px solid #3b83c4;background:#dff0fc;vertical-align:middle}
-.nbar i{display:block;height:100%;background:#6db6ea}.nr{display:inline-block;margin-right:6px}
-.cli{display:inline-block;width:14px;height:10px;border:2px solid #3a78b5;background:#9cc9ef;margin-right:6px;vertical-align:middle}
-.fld{display:inline-block;width:16px;height:12px;background:linear-gradient(#8fd18a,#3d9a45);border-radius:3px;margin-right:6px;vertical-align:middle}
-.tw{display:inline-block;width:9px;height:9px;border:1px solid #888;background:#fff;text-align:center;line-height:8px;font-size:9px;margin-right:6px;cursor:pointer;font-style:normal}
-.ind{display:inline-block;width:26px}
-.dv{display:inline-block;width:16px;height:9px;background:linear-gradient(#b4bac6,#7c8494);border:1px solid #556;vertical-align:middle}.dv.w{background:linear-gradient(#8ddb8d,#2aa32a)}
-.lg{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;font-style:normal;font-weight:bold;color:#fff;border-radius:3px;vertical-align:middle}
-.lg.i{background:#1a4f9c}.lg.w{background:#e0a100}.lg.e{background:#d8232a}
-#nstat{background:#cdd4e8;padding:2px 8px;color:#333}
-#ctx{position:fixed;background:#fff;border:1px solid #888;box-shadow:2px 2px 6px rgba(0,0,0,.3);z-index:99;font:11px sans-serif;min-width:170px}
-#ctx div{padding:4px 14px;cursor:default}#ctx div:hover{background:#cfe0f5}#ctx .dis{color:#999}
-#nmodal{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:98}
-.nmbox{width:min(1200px,94vw);height:84vh;resize:both;overflow:hidden;min-width:420px;min-height:200px;max-width:98vw;max-height:96vh;background:#fff;border:1px solid #6d7892;display:flex;flex-direction:column;box-shadow:0 4px 18px rgba(0,0,0,.35)}
-.nmbox .nphead{background:#cdd4e8;padding:5px 8px;display:flex;justify-content:space-between}
-.nmbox pre{flex:1;margin:0;padding:8px;overflow:auto;font:12px Consolas,"DejaVu Sans Mono",monospace;white-space:pre-wrap}
 #depsvg text{font:11px "Segoe UI",Arial,sans-serif;pointer-events:none}
 #depsvg .nd{cursor:pointer}#depsvg .nd:hover rect{stroke-width:2.5}
 #depsvg .dim{opacity:.15}#depsvg .miss rect{stroke:#d03a3a;stroke-dasharray:4 3;fill:#fdecec}
 #depsvg .unused rect{stroke-dasharray:2 2}
 .tl{padding:6px 10px 14px;min-width:760px}.tlr{display:flex;border-bottom:1px solid #e6ebf1}.tll{flex:0 0 190px;font-size:12px;padding:4px 8px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlt{position:relative;flex:1}.tlax{position:sticky;top:0;background:#fff;z-index:3;height:20px;border-bottom:1px solid #c9d3df}.tlax .tlt span{position:absolute;top:3px;font-size:10px;color:#5a6b80;transform:translateX(-50%);white-space:nowrap}.tlbody{position:relative}.tlgrid{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;pointer-events:none}.tlgrid b{position:absolute;top:0;bottom:0;border-left:1px dotted #d9e0e8}.tlgrid u{position:absolute;top:0;bottom:0;border-left:2px solid #d03a3a;z-index:2}.tlb{position:absolute;height:12px;min-width:4px;border-radius:2px;cursor:pointer;background:#2e9e5b;box-shadow:0 0 0 1px rgba(255,255,255,.7)}.tlb.warn{background:#e0a21a}.tlb.fail{background:#d03a3a}.tlb.cancel{background:#8896a6}.tlb.other{background:#8896a6}.tlb.run{background:repeating-linear-gradient(45deg,#2f7fd0,#2f7fd0 5px,#5ba0e6 5px,#5ba0e6 10px)}.tlb.plan{background:linear-gradient(135deg,#8e5bd9,#6a3cc0);border:1px solid #fff;box-shadow:0 0 0 2px #8e5bd9,0 1px 4px rgba(106,60,192,.5);cursor:default;height:14px;margin-top:-1px}.tlgrid s{position:absolute;top:0;bottom:0;right:0;background:rgba(142,91,217,.10);border-left:0}.tlgrid s em{position:absolute;top:2px;right:8px;font-size:10px;font-style:normal;font-weight:700;color:#6a3cc0}.tlplan{color:#6a3cc0}.tleg{margin-left:auto;display:inline-flex;gap:4px;align-items:center}.tleg .tlb{position:static;display:inline-block;width:14px;min-width:14px;height:10px;margin-left:8px}.tlb.on{outline:2px solid #1b3a5c;z-index:4}.tlr:hover{background:#f4f8fc}
 .an{padding:8px 14px 20px}.an h4{margin:14px 0 6px}.ancards{display:flex;flex-wrap:wrap;gap:8px}.angrid{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:18px}@media(max-width:1200px){.angrid{grid-template-columns:1fr}}.anch{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid #c9d3df}.anc{flex:1;height:100%;display:flex;align-items:flex-end}.anc i{display:block;width:100%;min-height:0;border-radius:1px 1px 0 0}.anax{display:flex;justify-content:space-between;font-size:10px;color:#5a6b80}.anleg{font-weight:400;font-size:10px;color:#5a6b80;margin-left:8px}.anleg i{display:inline-block;width:9px;height:9px;margin:0 3px 0 6px;vertical-align:-1px}.anhm{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2px;align-items:center;font-size:10px;color:#5a6b80}.anhm i{height:14px;border-radius:2px}.anhm b{font-weight:400;text-align:center}.angrid3{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:6px}@media(max-width:1200px){.angrid3{grid-template-columns:1fr 1fr}}.antop div{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;border-bottom:1px solid #eef1f5}.antop i{color:#8896a6;font-size:12px}.anins div{padding:5px 10px;margin:3px 0;border-left:4px solid #8896a6;background:#f4f8fc;font-size:12px}.anins .err{border-color:#d03a3a;background:#fdf1f1}.anins .warn{border-color:#e0a21a;background:#fff8e8}.anins .ok{border-color:#2e9e5b;background:#eef9f2}.antab{width:100%}.antab th{cursor:pointer;white-space:nowrap}.antab tbody tr{cursor:pointer}.antab tbody tr:hover{background:#eaf2fb}
+.alt{font-weight:400;opacity:.62;font-size:.88em;margin-left:3px}.termsel{font-size:11px;margin-left:10px;color:#fff}.termsel select{font-size:11px}
 .dnote{width:100%;color:#4a5a6e;font-size:11px}.fbar{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.fbar label{white-space:nowrap}.fbar select{margin-left:3px;max-width:200px}.fbar .fc{color:#1d6fb8}.card.clk{cursor:pointer}.card.clk:hover{filter:brightness(.97)}.card.clk.on{outline:2px solid #1d6fb8}.kv td{padding:1px 10px 1px 0;vertical-align:top}.kv td:first-child{color:#7a889b;white-space:nowrap}.pat{color:#7a889b;font-size:11px}.dnote b.e{color:var(--err)}.dnote b.w{color:#9a6b00}
 .cetabs{display:flex;gap:2px;align-items:flex-end;border-bottom:1px solid #c8cfd9;margin-bottom:8px}.cetabs span[data-t]{padding:5px 14px;cursor:pointer;border:1px solid transparent;border-bottom:none;color:#5a6b80;border-radius:3px 3px 0 0}.cetabs span.on{background:#fff;border-color:#c8cfd9;color:#1d2b3a;font-weight:600;margin-bottom:-1px}.cefile{font:11px Consolas,monospace;color:#7a889b;padding:0 4px 6px}
 .cesec{margin:14px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a889b;border-bottom:1px solid #e1e6ed;padding-bottom:2px}.cesec small{text-transform:none;letter-spacing:0}
@@ -162,7 +118,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </head>
 <body>
 <div id="app">
-  <div id="titlebar"><b id="appTitle">&#9632; Management Console</b><span id="mode"></span><button id="bMode" title="Switch interface style">Switch view</button><span class="sp"></span><span id="clock"></span></div>
+  <div id="titlebar"><b id="appTitle">&#9632; Management Console</b><span id="mode"></span><label class="termsel" title="Which names to show: Bareos terms with the NMC terms beside them, NMC first, or Bareos only">Terms <select id="bTerm"><option value="both">Bareos + NMC</option><option value="nmcfirst">NMC + Bareos</option><option value="bareos">Bareos only</option></select></label><span class="sp"></span><span id="clock"></span></div>
   <div id="menubar"><span>File</span><span>View</span><span>Monitoring</span><span>Protection</span><span>Recover</span><span>Devices</span><span>Help</span></div>
   <div id="toolbar">
     <button id="bRefresh">&#8635; Refresh</button><span class="tsep" id="tsep"></span><button id="bStart">&#9654; Start</button><button id="bRerun" style="display:none" title="Run this finished job again">&#8635; Rerun</button><button id="bCancel">&#9632; Cancel</button><button id="bRestore" title="Restore files from a backup">&#8634; Restore...</button><button id="bNewJob" title="Create a new backup job">&#43; New job...</button><button id="bNewRes" style="display:none" title="Create a new configuration resource"></button><button id="bBulk" style="display:none" title="Prune, truncate or change many volumes at once">Bulk actions...</button><button id="bLabel" style="display:none" title="Create (label) a new volume">&#43; Label volume...</button>
@@ -180,14 +136,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   </div>
   <div id="status"><span id="sCount"></span><span id="sRun"></span><span id="sLast"></span></div>
 </div>
-<div id="nmc">
-  <div id="ntitle"></div>
-  <div id="ntop"><div class="nbrand"><b>BAREOS</b><span>Console</span></div><div id="ntabs"></div>
-    <div class="nuser">administrator &#9787; <button data-act="mode">Bareos view</button></div></div>
-  <div id="nmenu"><span data-act="menu" data-m="File">File</span><span data-act="menu" data-m="Edit">Edit</span><span data-act="menu" data-m="View">View</span><span data-act="menu" data-m="Monitoring">Monitoring</span><span data-act="menu" data-m="Window">Window</span><span data-act="menu" data-m="Help">Help</span></div>
-  <div id="nwin"></div>
-  <div id="nstat"></div>
-</div>
 <script>
 const $=s=>document.querySelector(s);
 const fmtB=n=>{n=+n||0;const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return n.toFixed(i?1:0)+' '+u[i]};
@@ -201,7 +149,11 @@ const WAIT='CFSmMcdtpj',isWait=c=>!!c&&WAIT.includes(c),active=c=>c=='R'||isWait
 let msgAll=false;
 const qa=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 Object.assign(ST_B,{I:['err','Incomplete'],B:['warn','Blocked']});Object.assign(ST_N,{I:['err','Incomplete'],B:['warn','Blocked']});
-const LVN={F:'full',I:'incr',D:'diff',B:'base'},LVB={F:'Full',I:'Incremental',D:'Differential',B:'Base'};let LV=LVB,ui='nmc';
+const LVN={F:'full',I:'incr',D:'diff',B:'base'},LVB={F:'Full',I:'Incremental',D:'Differential',B:'Base'};let LV=LVB,ui='bareos',TERM='both';
+try{TERM=localStorage.getItem('term')||'both'}catch(e){}
+// terminology: Bareos names first, NMC names beside them (or NMC first / Bareos only)
+const tx=(b,n)=>!n||n==b||TERM=='bareos'?b:TERM=='nmcfirst'?`${n} <span class="alt">${b}</span>`:`${b} <span class="alt">${n}</span>`;
+const NMCN={monitoring:'Operations',alerts:'Alerts',scheduled:'Upcoming Activities',messages:'Log',recover:'Save Set History',storages:'Devices',pools:'Media Pools',volumes:'Media',cfg_jobs:'Workflows',cfg_filesets:'Backup Selections',cfg_clients:'Clients',cfg_schedules:'Schedules'};
 const stH=c=>{const [k,t]=ST[c]||['gray',c];return `<span class="st ${k}"><i class="dot"></i>${t}</span>`};
 const keepLeft=v=>v==null?'':v<0?'<b style="color:#c0392b">expired</b>':v>730?(v/365).toFixed(1)+' years':v+' days';
 const yn=v=>v?'<span class="st ok"><i class="dot"></i>yes</span>':'<span class="st gray"><i class="dot"></i>no</span>';
@@ -214,9 +166,9 @@ const cache={};let view='monitoring',sel=null,sortK=null,sortD=1,dtab=0;
 
 const NAVS={
  bareos:[['Jobs',[['monitoring','Running Jobs'],['recover','Job History'],['alerts','Failed / Alerts'],['scheduled','Scheduler'],['timeline','Timeline'],['analytics','Analytics'],['cfg_jobs','Job definitions'],['runjob','&#9654; Run job...'],['newjob','&#43; New job...'],['restore','&#8634; Restore...']]],['Director',[['messages','Messages']]],['Storage',[['storages','Storages'],['pools','Pools'],['volumes','Volumes'],['newtape','&#43; Add tape library...']]],['Archive',[['archive','Archived jobs'],['archivepools','Archive pools'],['newarchive','&#43; New archive...']]],['Bareos Config',[['deps','Dependencies'],['cfg_all','All resources'],['cfg_jobs','Jobs'],['cfg_jobdefs','Job Defs'],['cfg_clients','Clients'],['cfg_filesets','FileSets'],['cfg_schedules','Schedules'],['cfg_storages','Storages'],['cfg_pools','Pools'],['cfg_messages','Messages'],['cfg_catalogs','Catalogs'],['cfg_directors','Director'],['cfg_consoles','Consoles'],['cfg_users','Users'],['cfg_profiles','Profiles']]],['Reports',[['report','Backup Report'],['paths','FileSet Folders'],['reports','Success / Failure']]],['Administration',[['audit','Audit log'],['cfghistory','Config history']]]],
- nmc:[['Monitoring',[['monitoring','Operations'],['alerts','Alerts'],['scheduled','Upcoming Activities'],['timeline','Timeline'],['analytics','Analytics'],['messages','Log']]],['Protection',[['clients','Clients'],['jobdefs','Workflows'],['filesets','Backup Selections'],['schedules','Schedules']]],['Recover',[['recover','Save Set History']]],['Devices',[['storages','Devices'],['pools','Media Pools'],['volumes','Media']]],['Reports',[['reports','Success / Failure']]]]};
+};
 const COLN={bareos:{},nmc:{'monitoring.name':'Workflow','recover.name':'Workflow','alerts.name':'Workflow','scheduled.name':'Workflow','scheduled.date':'Scheduled start','storages.name':'Device','pools.name':'Media pool','pool':'Media pool','level':'Backup level','jobid':'Save set ID','volumename':'Media','volstatus':'Media status','mediatype':'Media type','mediaid':'Media ID'}};
-const colLbl=c=>COLN[ui][view+'.'+c[0]]||COLN[ui][c[0]]||c[1];
+const colLbl=c=>tx(c[1],COLN.nmc[view+'.'+c[0]]||COLN.nmc[c[0]]);
 
 const COLS={
  monitoring:[['jobid','ID'],['name','Job'],['client','Client'],['level','Level',v=>LV[v]||v],['jobstatus','Status',(v,r)=>'<span title="'+qa(r.livestatus||'')+'">'+stH(v)+'</span>'+(r.dirnote?' <span style="color:#b26a00;font-size:11px" title="The storage daemon reports this job as running">(SD: '+esc(r.dirnote)+')</span>':'')],['_p','Progress',(v,r)=>prog(r)],['starttime','Start'],['_el','Elapsed',(v,r)=>elapsed(r)],['jobbytes','Saved',fmtB],['_r','Throughput (now)',(v,r)=>rate(r)],['_ra','Average throughput',(v,r)=>rateAvg(r)],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE')],['pool','Pool']],
@@ -295,7 +247,7 @@ function buildNav(alerts){
  let navc=[];try{navc=JSON.parse(localStorage.getItem('navc')||'[]')}catch(e){}
  const show=([id])=>!(id=='runjob'&&INFO&&INFO.role=='viewer')&&!(id=='newjob'&&!(INFO&&INFO.config))&&!(id=='newarchive'&&!(INFO&&INFO.edit))&&!(id=='newtape'&&!(INFO&&INFO.edit&&INFO.role=='admin'));
  $('#nav').innerHTML=NAVS[ui].filter(([h])=>h!='Administration'||(INFO&&INFO.role=='admin'&&(INFO.edit||INFO.login))).map(([h,items])=>{const col=navc.includes(ui+h)&&!items.some(([id])=>id==view);
-  return `<h4 data-sec="${h}" class="${col?'col':''}" title="Click to fold / unfold">${h}</h4><div class="sec ${col?'hid':''}">`+items.filter(show).map(([id,l])=>`<div class="item ${id==view?'sel':''}" data-v="${id}"><span>${l}</span>${id=='alerts'&&alerts?`<span class="badge">${alerts}</span>`:''}</div>`).join('')+'</div>'}).join('');
+  return `<h4 data-sec="${h}" class="${col?'col':''}" title="Click to fold / unfold">${h}</h4><div class="sec ${col?'hid':''}">`+items.filter(show).map(([id,l])=>`<div class="item ${id==view?'sel':''}" data-v="${id}"><span>${tx(l,NMCN[id])}</span>${id=='alerts'&&alerts?`<span class="badge">${alerts}</span>`:''}</div>`).join('')+'</div>'}).join('');
  document.querySelectorAll('#nav h4[data-sec]').forEach(h=>h.onclick=()=>{const k=ui+h.dataset.sec;const i=navc.indexOf(k);if(i<0)navc.push(k);else navc.splice(i,1);try{localStorage.setItem('navc',JSON.stringify(navc))}catch(e){}buildNav(alerts)});
  document.querySelectorAll('#nav .item').forEach(e=>e.onclick=()=>{if(e.dataset.v=='restore'){openRestore();return}if(e.dataset.v=='runjob'){openRun(sel&&sel.name&&sel.jobid?sel.name:'');return}if(e.dataset.v=='newjob'){openJob();return}if(e.dataset.v=='newarchive'){openArchive();return}if(e.dataset.v=='newtape'){openTape();return}view=e.dataset.v;sel=null;sortK=null;load()});
 }
@@ -452,16 +404,15 @@ async function load(){
  }catch(e){$('#tablewrap').innerHTML='<p style="padding:12px;color:var(--err)">Error: '+e+'</p>'}
 }
 
-function applyUi(m,keep){
- ui=m;LV=m=='nmc'?LVN:LVB;ST=m=='nmc'?ST_N:ST_B;document.body.classList.add('bareos');
- $('#app').style.display=m=='nmc'?'none':'grid';$('#nmc').style.display=m=='nmc'?'grid':'none';
- document.title=m=='nmc'?'BareosManager (NMC style)':'BareosManager — yet another Bareos WebUI';
- $('#appTitle').innerHTML='&#9632; BareosManager <span id="ver" style="font-weight:400;opacity:.8;font-size:11px"></span> <small style="font-weight:400;opacity:.75;margin-left:8px">yet another Bareos WebUI &mdash; view, manage, configure</small>';$('#bMode').textContent='Switch to NMC view';
- $('#bStart').innerHTML='&#9654; Run now';
- setVer();try{localStorage.setItem('ui',m)}catch(e){}
- if(!keep){sortK=null;reload()}}
-function reload(){ui=='nmc'?nmcLoad():load()}
-$('#bRefresh').onclick=load;$('#bMode').onclick=()=>applyUi(ui=='nmc'?'bareos':'nmc');$('#filter').oninput=()=>view=='analytics'?anRender():view=='timeline'?tlRender():view=='deps'?depsRender():view=='paths'?pathsRender():view=='report'?reportRender():render();
+function applyTerm(keep){
+ LV=TERM=='nmcfirst'?LVN:LVB;ST=TERM=='nmcfirst'?ST_N:ST_B;document.body.classList.add('bareos');
+ document.title='BareosManager — yet another Bareos WebUI';
+ $('#appTitle').innerHTML='&#9632; BareosManager <span id="ver" style="font-weight:400;opacity:.8;font-size:11px"></span> <small style="font-weight:400;opacity:.75;margin-left:8px">yet another Bareos WebUI &mdash; view, manage, configure</small>';
+ $('#bTerm').value=TERM;$('#bStart').innerHTML='&#9654; Run now';
+ setVer();try{localStorage.setItem('term',TERM)}catch(e){}
+ if(!keep)load()}
+function reload(){load()}
+$('#bRefresh').onclick=load;$('#bTerm').onchange=e=>{TERM=e.target.value;applyTerm(true);sortK=null;load()};$('#filter').oninput=()=>view=='analytics'?anRender():view=='timeline'?tlRender():view=='deps'?depsRender():view=='paths'?pathsRender():view=='report'?reportRender():render();
 $('#bStart').onclick=()=>openRun(jobName());$('#bRerun').onclick=()=>openRun('',sel.jobid);
 $('#bLabel').onclick=()=>openVol(null);$('#bBulk').onclick=()=>openBulk();$('#bRestore').onclick=()=>openRestore();$('#bNewJob').onclick=()=>openJob();$('#bNewRes').onclick=()=>{const t=CFGNEW[view];if(t)openRes(t)};
 $('#bCancel').onclick=async()=>{if(confirm('Cancel job #'+sel.jobid+'?')){await post('cancel',sel.jobid);setTimeout(load,500)}};
@@ -469,7 +420,7 @@ $('#bEnable').onclick=()=>doToggle(true);
 $('#bDisable').onclick=()=>doToggle(false);
 get('info').then(async i=>{if(i.login&&i.role=='none'){const t=await askToken();if(t!==null){try{sessionStorage.setItem('tok',t)}catch(e){}location.reload();return}}$('#mode').textContent=i.demo?'[DEMO MODE]':'';INFO=Object.assign(INFO||{},i);setVer();applyRole();resBtn()});
 setInterval(()=>$('#clock').textContent=new Date().toLocaleString(),1000);
-let tick=0;setInterval(()=>{tick+=5;const fast=(ui=='nmc'?nw=='monitoring':(view=='monitoring'||view=='alerts'))&&(cache.jobs||[]).some(j=>active(j.jobstatus));if(document.activeElement!=$('#filter')&&tick>=(fast?5:15)){tick=0;reload()}},5000);
+let tick=0;setInterval(()=>{tick+=5;const fast=(view=='monitoring'||view=='alerts')&&(cache.jobs||[]).some(j=>active(j.jobstatus));if(document.activeElement!=$('#filter')&&tick>=(fast?5:15)){tick=0;reload()}},5000);
 // ================= Backup report =================
 let repDays=2;try{repDays=+localStorage.getItem('repDays')||2}catch(e){}
 let repOld=false;try{repOld=localStorage.getItem('repOld')=='1'}catch(e){}
@@ -1635,7 +1586,7 @@ function rzClick(e){
  else if(a=='next')rzNext();
  else if(a=='back'){RZ.err='';RZ.step=Math.max(1,RZ.step-1);rzDraw()}
  else if(a=='start')rzStart();
- else if(a=='running'){const d=document.getElementById('rz');if(d)d.remove();RZ=null;view='monitoring';nw='monitoring';sel=null;nsel=null;reload()}
+ else if(a=='running'){const d=document.getElementById('rz');if(d)d.remove();RZ=null;view='monitoring';sel=null;load()}
  else if(a=='enter'){const d=RZ.cur.dirs.find(x=>String(x.pathid)==t.dataset.id);if(d){RZ.stack.push({pathid:d.pathid,name:d.name});rzBrowse(d.pathid)}}
  else if(a=='up'){RZ.stack.pop();rzBrowse(RZ.stack.length?RZ.stack[RZ.stack.length-1].pathid:0)}
  else if(a=='root'){RZ.stack=[];rzBrowse(0)}
@@ -1838,154 +1789,7 @@ function depsRender(){
   document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)});
  sp.addEventListener('dblclick',()=>{const H=c.getBoundingClientRect().height,cur=$('#detail').getBoundingClientRect().height;
   c.style.setProperty('--dh',(cur>H*0.5?340:Math.round(H*0.7))+'px');save()})})();
-// ================= NMC-style view =================
-let nw='monitoring',nsel=null,nmap={},nT={pol:'Policies',ses:'All',gen:{}},nsortK={},nexp={};
-const NTOP=[['monitoring','Monitoring'],['protection','Protection'],['recover','Recover'],['devices','Devices'],['media','Media'],['hosts','Hosts'],['server','Server']];
-const NW={protection:{tabs:[['clients','Clients'],['jobdefs','Workflows'],['filesets','Backup Selections'],['schedules','Schedules']]},
- recover:{tabs:[['recover','Save Set History']]},devices:{tabs:[['devices','Devices']]},
- media:{tabs:[['volumes','Media'],['pools','Media Pools']]},hosts:{tabs:[['clients','Clients']]},
- server:{tabs:[['messages','Log'],['reports','Reports'],['alerts','Alerts'],['scheduled','Upcoming Activities']]}};
-const pad=n=>String(n).padStart(2,'0');
-const fdt=s=>{if(!s)return'';const d=T0(s);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};
-const fdur=sec=>{sec=Math.round(sec);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);return (d?d+' days ':'')+`${pad(h)}:${pad(m)}:${pad(sec%60)}`};
-const fsz=n=>{n=+n||0;const u=['B','KB','MB','GB','TB','PB'];let i=0;while(n>=1024&&i<5){n/=1024;i++}return (n>=100||!i?Math.round(n):n.toFixed(1))+' '+u[i]};
-const dur=j=>Math.max(0,((j.endtime?T0(j.endtime):new Date())-T0(j.starttime))/1000);
-const rateAvgTxt=j=>{if(j.jobstatus!='R')return '';if(+j.jobrate_avg>0)return fsz(j.jobrate_avg)+'/s';const d=dur(j);return d>5&&+j.jobbytes?fsz(j.jobbytes/d)+'/s':''};
-const rateTxt=j=>{if(j.jobstatus=='R'&&+j.jobrate>0)return fsz(j.jobrate)+'/s';const d=dur(j);return d>5&&+j.jobbytes?fsz(j.jobbytes/d)+'/s':''};
-const sico=c=>c=='R'?'<i class="ni run" title="In progress">&#9679;</i>':'TW'.includes(c)?'<i class="ni ok" title="Succeeded">&#10003;</i>':'Efe'.includes(c)?'<i class="ni bad" title="Failed">&times;</i>':'<i class="ni q" title="Queued">&#8226;</i>';
-const pane=(id,title,body,tabs)=>`<div class="npane" id="${id}"><div class="nphead"><b>${title}</b><span class="nctl">&#9633;&#9707;&#10005;</span></div><div class="nbody">${body}</div>${tabs?`<div class="nptabs">${tabs}</div>`:''}</div>`;
-
-function ntable(id,cols,rows){
- const sk=nsortK[id];if(sk)rows=rows.slice().sort((a,b)=>(a[sk[0]]>b[sk[0]]?1:-1)*sk[1]);
- let h='<table class="nt"><thead><tr>'+cols.map(c=>`<th data-act="sort" data-id="${id}" data-k="${c[0]}" class="${c[3]||''}">${c[1]}${sk&&sk[0]==c[0]?(sk[1]>0?' &#9650;':' &#9660;'):''}</th>`).join('')+'</tr></thead><tbody>';
- rows.forEach((r,i)=>{const id0=rk(r),key=id+':'+(id0!=null?id0:'')+(id0!=null?'':i);nmap[key]=r;
-  h+=`<tr data-act="row" data-key="${esc(key)}" class="${nsel==key?'sel':''}">`+cols.map(c=>`<td class="${c[3]||''}">${c[2]?c[2](r[c[0]],r):esc(r[c[0]]??'')}</td>`).join('')+'</tr>'});
- return h+'</tbody></table>'}
-
-function polTable(){
- const jobs=cache.jobs||[],by={};jobs.forEach(j=>{(by[j.name]=by[j.name]||[]).push(j)});
- const nx={};(cache.scheduled||[]).forEach(x=>{if(!nx[x.name]||x.date<nx[x.name].date)nx[x.name]=x});
- const row=(j,label,key,obj,next,tw)=>{nmap[key]=obj;return `<tr data-act="row" data-key="${esc(key)}" class="${nsel==key?'sel':''}"><td>${tw}${label}</td><td class="r">${fsz(j.jobbytes)}</td><td>${sico(j.jobstatus)}</td><td>${esc(j.pool||'')}</td><td>${fdt(j.starttime)}</td><td class="r">${fdur(dur(j))}</td><td>${next?fdt(next.date):''}</td><td>${esc(j.client)}</td><td class="r">${rateTxt(j)}</td><td>${esc(j.storage||'')}</td><td>${LVN[j.level]||''}</td><td>${j.joberrors?j.joberrors+' error(s)':''}</td></tr>`};
- let h='<table class="nt"><thead><tr>'+['Name','Size','Status','Group','Start Time','Duration','Next Run','Save Set Name','Rate','Device','L...','Messages'].map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>';
- Object.keys(by).sort().forEach(n=>{const runs=by[n].sort((a,b)=>b.jobid-a.jobid),last=runs[0],open=nexp[n];
-  h+=row(last,`<i class="fld"></i>${esc(n)}`,'pol:'+n,{_policy:true,name:n,last},nx[n],`<i class="tw" data-act="exp" data-n="${esc(n)}">${open?'&minus;':'+'}</i>`);
-  if(open)runs.slice(0,5).forEach(r=>{h+=row(r,`<span class="ind"></span>#${r.jobid} ${esc(r.client)}`,'run:'+r.jobid,r,null,'')})});
- return h+'</tbody></table>'}
-
-function actTable(){
- const rows=(cache.jobs||[]).slice().sort((a,b)=>b.jobid-a.jobid).slice(0,40);
- return ntable('act',[['name','Name',(v,r)=>`<i class="fld"></i>${esc(v)} #${r.jobid}`],['jobbytes','Size',v=>fsz(v),'r'],['jobstatus','Status',v=>sico(v)],['pool','Group'],['starttime','Start Time',v=>fdt(v)],['_d','Duration',(v,r)=>fdur(dur(r)),'r'],['client','Save Set Name'],['_r','Rate',(v,r)=>rateTxt(r),'r'],['storage','Device'],['level','L...',v=>LVN[v]||v],['joberrors','Messages',v=>v?v+' error(s)':'']],rows)}
-
-function sesTable(rows){
- const mxd=Math.max(1,...rows.map(dur)),mxs=Math.max(1,...rows.map(j=>+j.jobbytes||0));
- return ntable('ses',[['client','Client Name',v=>`<i class="cli"></i>${esc(v)}`],['name','Save Set'],['type','Policy',v=>v=='R'?'Recover':'Backups'],['pool','Group'],['level','Level',v=>LVN[v]||v],['starttime','Start Time',v=>fdt(v)],
-  ['_d','Duration',(v,r)=>`<span class="nr">${fdur(dur(r))}</span><span class="nbar"><i style="width:${dur(r)/mxd*100}%"></i></span>`,'r'],['storage','Device'],['_r','Throughput',(v,r)=>rateTxt(r),'r'],['_ra','Avg. throughput',(v,r)=>rateAvgTxt(r),'r'],['jobfiles','Files',v=>(+v||0).toLocaleString('de-DE'),'r'],
-  ['jobbytes','Saved',(v,r)=>`<span class="nr">${fsz(v)}</span><span class="nbar"><i style="width:${(+v||0)/mxs*100}%"></i></span>`,'r']],rows)}
-
-function devTable(){
- const rows=(cache.devices||[]).slice().sort((a,b)=>String(a.device||a.name).localeCompare(String(b.device||b.name)));
- return ntable('dev',[['state','Status',v=>`<i class="dv ${v=='Writing'||v=='Reading'?'w':''}" title="${esc(v||'')}"></i>`],['device','Device',(v,r)=>esc(r.device||r.name)],['storage','Storage Node',v=>esc(v||location.hostname)],['mediatype','Library',v=>esc(v||'')],['volume','Volume'],['pool','Pool'],['message','Message']],rows)}
-
-function logTable(){
- const rows=(cache.messages||[]).slice(0,200);
- const ico=v=>v=='error'?'<i class="lg e">&times;</i>':v=='warning'?'<i class="lg w">!</i>':'<i class="lg i">i</i>';
- const cat=t=>/volume|pool|media/i.test(t)?'media':/job|backup|restore/i.test(t)?'policy':'event';
- return ntable('log',[['severity','Prio...',v=>ico(v)],['time','Time',v=>esc(T0(v).toLocaleDateString('de-DE',{weekday:'long'})+' '+v.slice(11))],['source','Source',v=>esc(v||'bareos-dir')],['_c','Category',(v,r)=>cat(String(r.text))],['text','Message']],rows)}
-
-function rowsFor(tab){
- let r=(cache[SRC[tab]||tab]||[]).slice();
- if(tab=='recover')r=r.filter(j=>'TW'.includes(j.jobstatus));
- if(tab=='alerts')r=r.filter(j=>Date.now()-T0(j.starttime)<7*864e5&&('EfeW'.includes(j.jobstatus)||j.joberrors>0));
- if(r[0]&&r[0].jobid)r.sort((a,b)=>b.jobid-a.jobid);else if(tab=='scheduled')r.sort((a,b)=>a.date>b.date?1:-1);
- return r}
-
-function repHtml(){
- const jobs=cache.jobs||[],days={};
- jobs.forEach(j=>{const d=j.starttime.slice(0,10);(days[d]=days[d]||{ok:0,bad:0});'TW'.includes(j.jobstatus)?days[d].ok++:'Efe'.includes(j.jobstatus)&&days[d].bad++});
- const ks=Object.keys(days).sort().slice(-30),mx=Math.max(...ks.map(k=>days[k].ok+days[k].bad),1),t=Object.values(days).reduce((a,x)=>[a[0]+x.ok,a[1]+x.bad],[0,0]);
- return `<div style="padding:12px"><b>Job results, last 30 days</b><div class="chart" style="margin-top:8px">${ks.map(k=>`<div title="${k}: ${days[k].ok} ok / ${days[k].bad} failed" style="height:${(days[k].ok+days[k].bad)/mx*100}%;background:linear-gradient(#d8232a ${days[k].bad/(days[k].ok+days[k].bad||1)*100}%,#2e9d4b 0)"></div>`).join('')}</div><p>Success rate: <b>${(t[0]/(t[0]+t[1]||1)*100).toFixed(1)}%</b> (${t[0]} succeeded, ${t[1]} failed)</p></div>`}
-
-function monHtml(){
- const jobs=cache.jobs||[],pt=nT.pol,st=nT.ses;
- const tb=(g,cur,list)=>list.map(([k,l])=>`<button data-act="ptab" data-g="${g}" data-t="${k}" class="${k==cur?'on':''}">${l}</button>`).join('');
- let ses=jobs.filter(j=>active(j.jobstatus));
- if(st=='Save')ses=ses.filter(j=>(j.type||'B')=='B');else if(st=='Recover')ses=ses.filter(j=>j.type=='R');else if(st=='Synthetic')ses=ses.filter(j=>j.level=='V');
- return pane('p_pol','Policies',pt=='Policies'?polTable():actTable(),tb('pol',pt,[['Policies','Policies'],['Actions','Actions']]))
-  +pane('p_ses',`Save Sessions (${ses.length})`,sesTable(ses),tb('ses',st,[['All','All Sessions'],['Save','Save Sessions'],['Recover','Recover Sessions'],['Synthetic','Synthetic Sessions']]))
-  +pane('p_dev','Devices',devTable())+pane('p_log','Log',logTable())}
-
-function genHtml(w){
- const def=NW[w],tab=nT.gen[w]||def.tabs[0][0];let body;
- if(tab=='reports')body=repHtml();else if(tab=='devices')body=devTable();
- else{const cols=(COLS[tab]||[]).map(c=>[c[0],COLN.nmc[tab+'.'+c[0]]||COLN.nmc[c[0]]||c[1],c[2]]);body=ntable('g_'+tab,cols,rowsFor(tab))}
- const tabs=def.tabs.map(([k,l])=>`<button data-act="gtab" data-w="${w}" data-t="${k}" class="${k==tab?'on':''}">${l}</button>`).join('');
- return pane('p_gen',def.tabs.find(t=>t[0]==tab)[1],body,tabs)}
-
-function nmcRender(){
- const sc={};document.querySelectorAll('#nwin .nbody').forEach(e=>{sc[e.parentElement.id]=e.scrollTop});
- nmap={};
- $('#ntabs').innerHTML=NTOP.map(([k,l])=>`<span data-act="top" data-w="${k}" class="${k==nw?'on':''}">${l}</span>`).join('');
- const W=$('#nwin');W.className=nw=='monitoring'?'mon':'gen';
- W.innerHTML=nw=='monitoring'?monHtml():genHtml(nw);
- document.querySelectorAll('#nwin .nbody').forEach(e=>{if(sc[e.parentElement.id])e.scrollTop=sc[e.parentElement.id]});
- $('#ntitle').textContent='Bareos Administration - Bareos Director ('+location.hostname+')';try{xHint()}catch(e){}}
-
-async function nmcLoad(){
- const want=new Set(['jobs']);
- if(nw=='monitoring')['scheduled','devices','messages'].forEach(x=>want.add(x));
- else{const t=nT.gen[nw]||NW[nw].tabs[0][0];if(t!='reports')want.add(SRC[t]||t)}
- const errs=[];
- await Promise.all([...want].map(async k=>{try{cache[k]=await get(k)}catch(e){errs.push(k+': '+e.message);cache[k]=cache[k]||[]}}));
- nmcRender();
- $('#nstat').textContent=(errs.length?'Error - '+errs.join('; '):'Connected to Bareos Director')+'   |   Updated '+new Date().toLocaleTimeString()+'   |   Running sessions: '+(cache.jobs||[]).filter(j=>j.jobstatus=='R').length+(nw=='monitoring'&&cache.messages&&cache.messages[0]?'   |   Last message: '+String(cache.messages[0].time).slice(11)+' '+cache.messages[0].text.slice(0,140):'')}
-
-function closeStatus(){const d=document.getElementById('nmodal');if(d){clearInterval(d._t);d.remove()}}
-function showStatus(jid){
- closeStatus();const d=document.createElement('div');d.id='nmodal';
- d.innerHTML=`<div class="nmbox"><div class="nphead"><b>Job status - JobId ${jid} (bconsole: status jobid=${jid})</b><span style="cursor:pointer" id="nmx">&#10005;</span></div><pre id="nmpre">Loading...</pre></div>`;
- document.body.appendChild(d);
- const ld=()=>fetch('/api/jobstatus/'+jid,{headers:{'X-Token':tokGet()}}).then(r=>r.json()).then(j=>{const p=document.getElementById('nmpre');if(p)p.textContent=j.text||j.error||'(no output)'}).catch(()=>{});
- ld();d._t=setInterval(ld,3000);document.getElementById('nmx').onclick=closeStatus;d.addEventListener('click',e=>{if(e.target===d)closeStatus()})}
-function closeMenu(){const d=$('#ctx');if(d&&d.remove)d.remove()}
-function showMenu(x,y,items){closeMenu();const d=document.createElement('div');d.id='ctx';
- if(!items.length)d.innerHTML='<div class="dis">(no actions)</div>';
- items.forEach(([l,f])=>{const e=document.createElement('div');e.textContent=l;e.onclick=()=>{closeMenu();f()};d.appendChild(e)});
- d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d)}
-function ctxItems(o){
- const it=[];if(!o)return it;const j=o.jobid?o:(o.last||null),nm=o.clientid?'backup-'+o.name:o.name;
- const runnable=o.jobid||o.clientid||o._policy||(o.schedule&&o.date);
- if(runnable)it.push(['Start',async()=>{if(confirm('Start '+nm+' now?')){await post('run',nm);setTimeout(nmcLoad,500)}}]);
- if(j&&active(j.jobstatus))it.push(['Cancel session',async()=>{if(confirm('Cancel job #'+j.jobid+'?')){await post('cancel',j.jobid);setTimeout(nmcLoad,500)}}]);
- if(j&&active(j.jobstatus))it.push(['Job status (bconsole)',()=>showStatus(j.jobid)]);
- if(j&&'TW'.includes(j.jobstatus)&&(j.type||'B')=='B'||o.clientid)it.push(['Recover...',()=>openRestore(rzFrom(o))]);
- if(runnable){it.push(['Enable',async()=>{await post('enable',nm);nmcLoad()}]);it.push(['Disable',async()=>{await post('disable',nm);nmcLoad()}])}
- return it}
-function barMenu(n){
- if(n=='File')return [['Refresh',nmcLoad],['New job...',()=>openJob()],['Recover...',()=>openRestore(rzFrom(nmap[nsel]))],['Switch to Bareos view',()=>applyUi('bareos')]];
- if(n=='View')return [['Refresh',nmcLoad]];
- if(n=='Monitoring')return ctxItems(nmap[nsel]);
- if(n=='Window')return NTOP.map(([k,l])=>[l,()=>{nw=k;nsel=null;nmcLoad()}]);
- if(n=='Help')return [['NMC-style view for Bareos',()=>{}]];
- return []}
-
-$('#nmc').addEventListener('click',e=>{
- const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
- if(a=='top'){nw=t.dataset.w;nsel=null;nmcLoad()}
- else if(a=='ptab'){nT[t.dataset.g]=t.dataset.t;nmcRender()}
- else if(a=='gtab'){nT.gen[t.dataset.w]=t.dataset.t;nsel=null;nmcLoad()}
- else if(a=='exp'){nexp[t.dataset.n]=!nexp[t.dataset.n];nmcRender()}
- else if(a=='sort'){const id=t.dataset.id,k=t.dataset.k,c=nsortK[id];nsortK[id]=[k,c&&c[0]==k?-c[1]:1];nmcRender()}
- else if(a=='row'){nsel=t.dataset.key;nmcRender()}
- else if(a=='mode'){applyUi('bareos')}
- else if(a=='menu'){e.stopPropagation();const r=t.getBoundingClientRect();showMenu(r.left,r.bottom,barMenu(t.dataset.m))}});
-$('#nmc').addEventListener('contextmenu',e=>{
- const r=e.target.closest('tr[data-key]');if(!r)return;e.preventDefault();nsel=r.dataset.key;
- const o=nmap[nsel];nmcRender();showMenu(e.clientX,e.clientY,ctxItems(o))});
-$('#nmc').addEventListener('dblclick',e=>{const r=e.target.closest('tr[data-key]');if(!r)return;const o=nmap[r.dataset.key],j=o&&(o.jobid?o:o.last);if(j&&active(j.jobstatus))showStatus(j.jobid);else if(j&&'TW'.includes(j.jobstatus)&&(j.type||'B')=='B')openRestore(rzFrom(o))});
-document.addEventListener('click',closeMenu);
-
-try{ui=localStorage.getItem('ui')||'nmc'}catch(e){}
-applyUi(ui,true);reload();
+applyTerm(true);load();
 </script>
 </body>
 </html>

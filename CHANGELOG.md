@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0
+- One interface instead of two: the separate NMC-style window is gone. The Bareos layout stays, and every menu entry and column header shows the NMC name beside the Bareos name ("Job  Workflow", "Volumes  Media"). A "Terms" switch in the title bar selects Bareos + NMC (default), NMC + Bareos (also NMC level and status wording) or Bareos only; the choice is remembered.
+- Removed the "Switch to NMC view" button and the old NMC code.
+
 ## 1.9.0
 - Timeline: new periods 14 days and 1 month (the catalog is queried by date range, not limited to the newest 500 jobs); upcoming runs are much more visible (purple boxes, tinted future area, legend and count); the planned period reaches 14 days ahead for the long views.
 - New view Jobs → Analytics: KPI cards (runs, success rate, data, throughput, runtime), runs per day, data per day, start-time heat map (weekday x hour), top lists, automatic "Needs attention" findings (frequent failures, jobs getting slower or bigger) and a sortable per-job table with trends; a click on a row opens that job's history.
