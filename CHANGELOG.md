@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0
+- Storage Report moved from Storage to the Reports section.
+- New report Reports → Jobs without data: successful runs that saved 0 bytes, per job (empty runs, share, last empty run, last run with data) and as a run list; filters for period, job, client and level.
+- New "Times" switch in the title bar: dates absolute (2026-12-21 10:29) or relative (3 h ago / in 2 h); the absolute time stays in the tooltip. Logs are not converted.
+- Demo data contains a few empty incremental runs.
+
 ## 2.1.0
 - New view Storage → Storage Report: "Storage used" moved out of the Backup Report into its own section (the Backup Report keeps a link).
 - More statistics: cards (used, volumes, append/full/purged, expired and recyclable, expiring within 7 days, errors/disabled), usage by pool (with limits), media type, volume status and age, storage devices with capacity, growth per day (30 days), top clients by data written, rough time until full, largest volumes and a needs-attention list.

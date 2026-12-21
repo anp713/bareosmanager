@@ -20,7 +20,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -1171,6 +1171,9 @@ def build_demo():
                      "jobbytes": (35 + k * 5) * 2**30, "pool": "Archive-finance-7y-copy", "storage": "Tape-LTO8", "starttime": st.strftime("%Y-%m-%d %H:%M:%S"),
                      "endtime": (st + timedelta(hours=3)).strftime("%Y-%m-%d %H:%M:%S"), "joberrors": 0})
     D["newjobs"] = [[("Name", "archive-finance"), ("Type", "Backup"), ("Level", "Full"), ("Client", "srv-fs01"), ("FileSet", "WindowsAll"), ("Pool", "Archive-finance-7y"), ("Messages", "Standard")]]
+    for j in jobs:      # a few successful but empty runs (unchanged incrementals)
+        if j.get("jobstatus") == "T" and j.get("level") == "I" and j.get("jobid", 0) % 7 == 0:
+            j["jobbytes"], j["jobfiles"] = 0, 0
     D["jobs"] = jobs
     for j in jobs:
         j["storage"] = "File-Disk02" if j["jobstatus"] == "R" else random.choice(["File-Disk01", "File-Disk02", "Tape-LTO8"])
