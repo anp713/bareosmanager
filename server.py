@@ -10,6 +10,7 @@ import argparse, collections, hmac, json, os, random, re, shlex, socket, subproc
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import threading
+START_T = time.time()
 
 _BC_SEM = threading.BoundedSemaphore(3)     # the director limits console connections: never open more than 3 at once
 
@@ -20,7 +21,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "2.3.0"
+VERSION = "2.3.1"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -900,6 +901,55 @@ def volume_detail(name):
     return next((x for x in rows if isinstance(x, dict) and x.get("volumename") == name), {})
 
 
+RELOAD = {"t": 0.0, "ok": None, "msg": ""}   # last reload done through this GUI
+
+
+def _reload_warn(r):
+    """Warning text when the director did not confirm the reload (empty when it looks fine)."""
+    txt = ((r.stdout or "") + "\n" + (r.stderr or "")).strip()
+    bad = r.returncode != 0 or re.search(r"(?i)\b(error|failed|not allowed|denied|unable|cannot)\b", txt)
+    RELOAD.update(t=time.time(), ok=not bad, msg=txt[-300:])
+    if not bad:
+        return ""
+    last = [x for x in txt.splitlines() if x.strip()][-1:] or ["no answer"]
+    return ("The director did not confirm the reload (" + last[0].strip()[:160] + "). "
+            "Scheduler and Timeline show the configuration the director has loaded, so they stay unchanged until a reload succeeds.")
+
+
+def dir_reload(handler=None):
+    if CFG["demo"]:
+        RELOAD.update(t=time.time(), ok=True, msg="demo")
+        return {"ok": True, "warning": "", "output": "reloaded (demo)"}
+    r = _srun(shlex.split(CFG["bconsole"]), input="reload\nquit\n", capture_output=True, text=True, timeout=60)
+    w = _reload_warn(r)
+    CFG_CACHE.clear()
+    _CACHE.clear()
+    if handler:
+        audit(handler, "reload director configuration -> " + ("ok" if not w else "FAILED"))
+    return {"ok": not w, "warning": w, "output": ((r.stdout or "") + (r.stderr or "")).strip()[-2000:]}
+
+
+def cfg_state():
+    """Newest config file vs. the last reload done by this GUI (to explain 'my change does not show up')."""
+    def scan():
+        newest, nf = 0.0, ""
+        for root, _d, files in os.walk(CFG["config_dir"]):
+            for f in files:
+                if f.endswith(".conf"):
+                    try:
+                        m = os.path.getmtime(os.path.join(root, f))
+                    except OSError:
+                        continue
+                    if m > newest:
+                        newest, nf = m, os.path.join(root, f)
+        return newest, nf
+    newest, nf = cached("cfgscan", 5, scan) if not CFG["demo"] else (0.0, "")
+    fmt = lambda t: datetime.fromtimestamp(t).strftime("%Y-%m-%d %H:%M:%S") if t else ""
+    stale = bool(newest) and newest > (RELOAD["t"] or START_T) + 2
+    return {"newest": fmt(newest), "file": os.path.relpath(nf, CFG["config_dir"]) if nf else "",
+            "reload": fmt(RELOAD["t"]), "reload_ok": RELOAD["ok"], "stale": stale, "since_start": not RELOAD["t"]}
+
+
 def job_history(name):
     """Full history of ONE job. The general job list only holds the newest 500 jobs of all jobs together,
     so a job that runs rarely (or a busy catalog) can be missing there."""
@@ -1507,6 +1557,7 @@ def cfg_create(b, handler):
         audit(handler, f"cfgnew {rtype} {name} {path} REJECTED by config test; removed")
         return {"ok": False, "error": "The director rejected the new configuration; the file was removed again.", "output": out[-4000:]}
     r = _srun(shlex.split(CFG["bconsole"]), input="reload\nquit\n", capture_output=True, text=True, timeout=60)
+    warn = ((warn + " ") if warn else "") + _reload_warn(r)
     CFG_CACHE.clear()
     audit(handler, f"cfgnew {rtype} {name} {path} created")
     return {"ok": True, "path": path, "warning": warn, "output": (out + "\n" + r.stdout[-3000:]).strip()}
@@ -1578,6 +1629,7 @@ def cfg_delete(b, handler):
         audit(handler, f"cfgdelete {rtype} {name} {path} REJECTED by config test; restored")
         return {"ok": False, "error": "The director rejected the configuration without this resource; it was restored.", "output": out[-4000:]}
     r = _srun(shlex.split(CFG["bconsole"]), input="reload\nquit\n", capture_output=True, text=True, timeout=60)
+    warn = ((warn + " ") if warn else "") + _reload_warn(r)
     CFG_CACHE.clear()
     audit(handler, f"cfgdelete {rtype} {name} {path} removed (copy {kept})")
     return {"ok": True, "path": path, "kept": kept, "warning": warn, "output": (out + "\n" + r.stdout[-3000:]).strip()}
@@ -1642,6 +1694,7 @@ def cfg_edit_save(b, handler):
         audit(handler, f"cfgedit {rtype} {name} {path} REJECTED by config test; restored")
         return {"ok": False, "error": "The director rejected the new configuration; the old file was restored.", "output": out[-4000:]}
     r = _srun(shlex.split(CFG["bconsole"]), input="reload\nquit\n", capture_output=True, text=True, timeout=60)
+    warn = ((warn + " ") if warn else "") + _reload_warn(r)
     CFG_CACHE.clear()
     audit(handler, f"cfgedit {rtype} {name} {path} saved (backup .bak-{stamp})")
     return {"ok": True, "path": path, "backup": f"{path}.bak-{stamp}", "warning": warn, "output": (out + "\n" + r.stdout[-3000:]).strip()}
@@ -1957,6 +2010,7 @@ def cfg_restore(b, handler):
         audit(handler, f"cfgrestore {rel} REJECTED by config test; rolled back")
         return {"ok": False, "error": "The director rejected the old configuration; nothing was changed.", "output": out[-4000:]}
     r = _srun(shlex.split(CFG["bconsole"]), input="reload\nquit\n", capture_output=True, text=True, timeout=60)
+    warn = ((warn + " ") if warn else "") + _reload_warn(r)
     CFG_CACHE.clear()
     audit(handler, f"cfgrestore {rel} -> {os.path.relpath(orig, root)} (previous state kept as {os.path.basename(safety) if safety else 'none'})")
     return {"ok": True, "kept": safety or "", "warning": warn, "output": (out + "\n" + r.stdout[-3000:]).strip()}
@@ -2727,7 +2781,7 @@ def tape_cmd(b, handler):
 # ---------------------------------------------------------------- roles
 RANK = {"none": 0, "viewer": 1, "operator": 2, "admin": 3}
 ROUTE_ROLE = {"run": "operator", "cancel": "operator", "enable": "operator", "disable": "operator", "restore": "operator",
-              "newjob": "admin", "cfgsave": "admin", "cfgnew": "admin", "cfgdelete": "admin", "volaction": "admin", "runjob": "operator", "toggle": "operator", "volbulk": "admin", "cfgrestore": "admin", "tapelib": "admin", "tapecmd": "admin"}
+              "newjob": "admin", "dirreload": "admin", "cfgsave": "admin", "cfgnew": "admin", "cfgdelete": "admin", "volaction": "admin", "runjob": "operator", "toggle": "operator", "volbulk": "admin", "cfgrestore": "admin", "tapelib": "admin", "tapecmd": "admin"}
 
 
 def role_of(handler):
@@ -2914,6 +2968,8 @@ class H(BaseHTTPRequestHandler):
                     return self._send(500, {"error": str(e)})
             if kind in ("audit", "cfghistory", "cfghistfile") and RANK[role] < RANK["admin"]:
                 return self._send(403, {"error": "admin token required"})
+            if kind == "cfgstate":
+                return self._send(200, cfg_state())
             if kind == "audit":
                 return self._send(200, audit_rows())
             if kind == "cfghistory":
@@ -3018,7 +3074,7 @@ class H(BaseHTTPRequestHandler):
         self._send(200, open(fp, "rb").read(), ct + "; charset=utf-8")
 
     def do_POST(self):
-        m = re.match(r"^/api/(run|cancel|enable|disable|restore|newjob|cfgsave|cfgnew|cfgdelete|volaction|runjob|cfgrestore|toggle|volbulk|tapelib|tapecmd)$", self.path)
+        m = re.match(r"^/api/(run|cancel|enable|disable|restore|newjob|cfgsave|cfgnew|cfgdelete|volaction|runjob|cfgrestore|toggle|volbulk|tapelib|tapecmd|dirreload)$", self.path)
         if not m:
             return self._send(404, {"error": "not found"})
         role = role_of(self)
@@ -3030,6 +3086,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(403, {"error": f"the {role} role may not do this ({need} required)"})
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or "{}")
+            if m.group(1) == "dirreload":
+                return self._send(200, dir_reload(self))
             if m.group(1) == "tapelib":
                 return self._send(200, tape_plan(body) if body.get("dry") else tape_apply(body, self))
             if m.group(1) == "tapecmd":

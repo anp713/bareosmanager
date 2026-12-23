@@ -71,6 +71,7 @@ body.bareos #tabs span.sel{border-top:2px solid #e8731a}
 .alt{font-weight:400;opacity:.62;font-size:.88em;margin-left:3px}.termsel{font-size:11px;margin-left:10px;color:#fff}.termsel select{font-size:11px}
 .rzt tr.clk{cursor:pointer}.rzt tr.clk:hover{background:#eaf2fb}
 .sch-wrap{padding:6px 14px 24px}.sday h3{margin:16px 0 4px;font-size:14px;border-bottom:2px solid #c9d3df;padding-bottom:3px}.sday h3 span{font-weight:400;font-size:11px;color:#5a6b80;margin-left:10px}.sgr{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #eef1f5}.sgr:hover{background:#f4f8fc}.sgr>b{flex:0 0 46px;font-size:13px;font-variant-numeric:tabular-nums}.scnt{flex:0 0 24px;text-align:center;font-size:11px;color:#fff;background:#8896a6;border-radius:9px;padding:1px 0;margin-top:1px}.schips{display:flex;flex-wrap:wrap;gap:4px}.schip{display:inline-flex;align-items:center;gap:5px;border:1px solid;border-left-width:4px;border-radius:3px;padding:1px 7px 1px 5px;font-size:12px;background:#fff}.schip i{display:none}.schip small{color:#7a889b;font-size:10px}.scd{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 6px;vertical-align:-1px}.scTabs button{margin-right:2px}.scTabs button.on{background:#e87722;color:#fff;border-color:#e87722}.anch.sch{height:150px}.sload h3{margin:6px 0}
+.cfgb{margin:6px 0;padding:7px 12px;border-left:4px solid #e0a21a;background:#fff8e8;font-size:12px}.cfgb.err{border-color:#d03a3a;background:#fdf1f1}.cfgb button{margin-left:10px}
 .dnote{width:100%;color:#4a5a6e;font-size:11px}.fbar{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.fbar label{white-space:nowrap}.fbar select{margin-left:3px;max-width:200px}.fbar .fc{color:#1d6fb8}.card.clk{cursor:pointer}.card.clk:hover{filter:brightness(.97)}.card.clk.on{outline:2px solid #1d6fb8}.kv td{padding:1px 10px 1px 0;vertical-align:top}.kv td:first-child{color:#7a889b;white-space:nowrap}.pat{color:#7a889b;font-size:11px}.dnote b.e{color:var(--err)}.dnote b.w{color:#9a6b00}
 .cetabs{display:flex;gap:2px;align-items:flex-end;border-bottom:1px solid #c8cfd9;margin-bottom:8px}.cetabs span[data-t]{padding:5px 14px;cursor:pointer;border:1px solid transparent;border-bottom:none;color:#5a6b80;border-radius:3px 3px 0 0}.cetabs span.on{background:#fff;border-color:#c8cfd9;color:#1d2b3a;font-weight:600;margin-bottom:-1px}.cefile{font:11px Consolas,monospace;color:#7a889b;padding:0 4px 6px}
 .cesec{margin:14px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a889b;border-bottom:1px solid #e1e6ed;padding-bottom:2px}.cesec small{text-transform:none;letter-spacing:0}
@@ -396,11 +397,11 @@ async function load(){
   $('#sLast').textContent='Updated '+new Date().toLocaleTimeString();
   $('#content').classList.toggle('nodetail',view=='reports'||view=='analytics'||view=='storagereport'||view=='nodata'||view=='scheduled');
   if(view=='reports')return reports(jobs);
-  if(view=='scheduled'){try{cache.scheduled=await get('scheduled')}catch(e){cache.scheduled=[];cache.schedErr=e.message}$('#sCount').textContent='';schRender();return}
+  if(view=='scheduled'){try{cache.cfgstate=await get('cfgstate')}catch(e){}try{cache.scheduled=await get('scheduled')}catch(e){cache.scheduled=[];cache.schedErr=e.message}$('#sCount').textContent='';schRender();return}
   if(view=='nodata'){$('#sCount').textContent='';ndRender();return}
   if(view=='storagereport'){await srLoad();$('#sCount').textContent='';srRender();return}
   if(view=='analytics'){$('#sCount').textContent='';anRender();return}
-  if(view=='timeline'){if(TL.up)try{cache.scheduled=await get('scheduled')}catch(e){cache.scheduled=[]}$('#sCount').textContent='';tlRender();detail();return}
+  if(view=='timeline'){try{cache.cfgstate=await get('cfgstate')}catch(e){}if(TL.up)try{cache.scheduled=await get('scheduled')}catch(e){cache.scheduled=[]}$('#sCount').textContent='';tlRender();detail();return}
   if(view=='deps'){$('#sCount').textContent='';depsRender();detail();return}
   if(view=='report'){$('#sCount').textContent='';reportRender();detail();return}
   if(view=='paths'){$('#sCount').textContent='';pathsRender();detail();return}
@@ -1677,6 +1678,7 @@ function tlRender(){
  $('#tablewrap').innerHTML=`<div class="tl"><div class="tlr tlax"><div class="tll"></div><div class="tlt">${ticks.map(t=>`<span style="left:${t[0]}%">${esc(t[1])}</span>`).join('')}</div></div>
   <div class="tlbody"><div class="tlgrid"><div class="tll"></div><div class="tlt">${ticks.map(t=>`<b style="left:${t[0]}%"></b>`).join('')}<s style="left:${nowPct}%"><em>upcoming &#9654;</em></s><u style="left:${nowPct}%" title="now"></u></div></div>
   ${keys.length?keys.map(lane).join(''):'<div class="empty" style="padding:20px">No runs in this period'+(q?' matching &quot;'+esc(q)+'&quot;':'')+'.</div>'}</div></div>`;
+ {const bn=cfgBanner();if(bn){$('#summary').insertAdjacentHTML('beforeend','<div style="flex-basis:100%">'+bn+'</div>');cfgBannerBind()}}
  const P=$('#tlP');P.onchange=()=>{TL.p=+P.value;tlSave();tlRender()};$('#tlG').onchange=e=>{TL.g=e.target.value;tlSave();tlRender()};$('#tlR').onchange=e=>{TL.res=e.target.value;tlSave();tlRender()};
  $('#tlU').onchange=async e=>{TL.up=e.target.checked;tlSave();if(TL.up&&!(cache.scheduled||[]).length)try{cache.scheduled=await get('scheduled')}catch(x){}tlRender()};
  if(TL.p>24)needRange(Math.ceil(TL.p/24),tlRender);
@@ -1902,12 +1904,21 @@ function schRender(){
  }else{
   body=`<table class="rzt" style="margin:8px 14px;width:calc(100% - 28px)"><thead><tr><th>Scheduled</th><th>Job</th><th>Level</th><th>Type</th><th>Schedule</th><th class="r">Priority</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.date)}<td>${esc(r.name)}<td><i class="scd" style="background:${SC_COL[scLv(r.level)]}"></i>${esc(r.level||'')}<td>${esc(r.type||'')}<td>${esc(r.schedule||'')}<td class="r">${r.priority||''}</tr>`).join('')}</tbody></table>`;
  }
- $('#tablewrap').innerHTML=`<div class="sch-wrap">${body}</div>`;
+ $('#tablewrap').innerHTML=`<div class="sch-wrap">${cfgBanner()}${body}</div>`;cfgBannerBind();
  document.querySelectorAll('[data-sct]').forEach(b=>b.onclick=()=>{SC.tab=b.dataset.sct;scSave();schRender()});
  $('#scD').onchange=e=>{SC.days=+e.target.value;scSave();schRender()};
  $('#tablewrap').onclick=e=>{const t=e.target.closest('tr[data-scs]');if(t){RF.sch.schedule=RF.sch.schedule==t.dataset.scs?'':t.dataset.scs;rfSave('sch');schRender()}};
  {const sr=$('#schedRaw');if(sr)sr.onclick=async()=>{const o=$('#schedOut');o.textContent='Loading...';try{const r=await fetch('/api/rawtext/status%20scheduler%20days=14',{headers:{'X-Token':tokGet()}});const t=await r.text();o.textContent=r.ok?t:('Error '+r.status+': '+t)}catch(e){o.textContent='Error: '+e.message}}}
 }
+
+function cfgBanner(){
+ const c=cache.cfgstate;if(!c)return '';const adm=INFO&&INFO.role=='admin'&&INFO.edit;
+ const btn=adm?' <button id="dirReload">Reload director config</button>':'';
+ if(c.reload_ok===false)return `<div class="cfgb err">The last reload through this GUI was <b>not confirmed</b> by the director (${esc(c.reload)}). Changes to Schedules and Jobs only show up here after a successful reload.${btn}</div>`;
+ if(c.stale)return `<div class="cfgb warn">Config files changed on disk (<b>${esc(c.file)}</b>, ${esc(c.newest)}) after the director was last reloaded${c.since_start?' by this GUI (none since it started)':' ('+esc(c.reload)+')'}. This view shows what the director has <b>loaded</b>, so the change is not visible yet.${btn}</div>`;
+ return '';
+}
+function cfgBannerBind(){const b=$('#dirReload');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='Reloading...';try{const r=await postJ('dirreload',{});toast(r.ok?'Director configuration reloaded':'Reload problem: '+(r.warning||r.output));}catch(e){toast('Reload failed: '+e.message)}setTimeout(load,1500)}}
 
 function depsRender(){
  const blocks=cache['config/all']||[],g=depsBuild(blocks),L=depsLayout(g),f=($('#filter').value||'').toLowerCase();
