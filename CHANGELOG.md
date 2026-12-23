@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0
+- Running Jobs: new column "Current file" - the file the client is processing right now (shows the end of the path, full path in the tooltip) and the same in the job's General tab. Read from the `Processing file:` line of `status jobid`; if that is missing, from `status client=<name>` (cached for 10 s, at most 8 clients per refresh).
+
+## 2.3.1
+- Schedule/job changes that did not show up in Scheduler and Timeline: both views show what the director has *loaded*. The reload that follows every save is now checked (output evaluated, a warning is returned when the director does not confirm it), and Scheduler/Timeline warn when config files on disk are newer than the last reload (e.g. files edited by hand), with a "Reload director config" button (admin; new route `dirreload`, new read-only route `cfgstate`).
+
 ## 2.3.0
 - Scheduler redesigned: summary cards (runs, jobs, schedules, Full/Differential/Incremental, busiest hour, next run), four tabs - Agenda (grouped by day and start time, coloured level chips), Load (job starts per hour/day as a stacked chart plus the busiest slots), By schedule (jobs, runs, next run, level sequence) and the classic Table; filters for period (24 h to 14 days), level, schedule, type and job; the top-right box searches jobs and schedules; the raw bconsole output button stays in the empty state.
 - Richer demo scheduler data (14 days, several schedules).

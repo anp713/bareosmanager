@@ -21,7 +21,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "2.3.1"
+VERSION = "2.4.0"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -251,6 +251,9 @@ def parse_job_blocks(text):
                 d.update(jobfiles=_num(mm.group(1)), jobbytes=_num(mm.group(2)),
                          jobrate=last if last is not None else avg, jobrate_avg=avg,
                          livestatus=t[mm.start():].strip())
+        pf = re.match(r"Processing file:\s*(.+)$", t)
+        if pf and cur is not None:                  # the file the client is working on right now
+            out.setdefault(cur, {})["jobfile"] = pf.group(1).strip()
         for rx, key in ((VOL_RE, "jobvolume"), (POOL_RE, "jobpool"), (DEV_RE, "jobdevice")):
             r = rx.search(t)
             if r and cur is not None:
@@ -310,6 +313,15 @@ def queue_reason(jid):
     return " | ".join(dict.fromkeys(out))[:400]
 
 
+def client_files(client):
+    """`status client=X` -> {jobid: file being processed} (10 s cache; empty when the client is unreachable)."""
+    def go():
+        p = _srun(shlex.split(CFG["bconsole"]), input=f"status client={client}\nquit\n",
+                  capture_output=True, text=True, timeout=25)
+        return {k: v["jobfile"] for k, v in parse_job_blocks(p.stdout).items() if k is not None and v.get("jobfile")}
+    return cached("clfiles:" + client, 10, go)
+
+
 def _merge_live(jobs):
     run = [j for j in jobs if str(j.get("jobstatus")) == "R"]
     wait = [j for j in jobs if str(j.get("jobstatus")) in WAIT_CODES and j.get("jobstatus")]
@@ -342,6 +354,24 @@ def _merge_live(jobs):
                 j.setdefault("storage", v["jobdevice"])
             if v.get("jobvolume"):
                 j.setdefault("volume", v["jobvolume"])
+    # file currently processed: normally part of `status jobid`; otherwise ask the client itself
+    if not CFG["demo"]:
+        miss = {}
+        for j in run[:30]:
+            if not j.get("jobfile") and j.get("client") and str(j.get("type", "B")) in ("B", "Backup"):
+                miss.setdefault(j["client"], []).append(j)
+        for cl, js in list(miss.items())[:8]:
+            try:
+                fm = client_files(cl)
+            except Exception:
+                continue
+            for j in js:
+                try:
+                    f = fm.get(int(j["jobid"]))
+                except (TypeError, ValueError):
+                    f = None
+                if f:
+                    j["jobfile"] = f
     # The storage daemon is the authority on what is really writing: a job it reports as Running that the
     # director list shows as finished/failed (or does not list at all) is shown as running, with a note.
     byid = {str(j.get("jobid")): j for j in jobs}
@@ -368,7 +398,7 @@ def _merge_live(jobs):
     seen = collections.Counter((j.get("jobfiles"), j.get("jobbytes")) for j in run if j.get("jobbytes"))
     for j in run:                          # identical numbers on different jobs = mis-attributed
         if j.get("jobbytes") and seen[(j.get("jobfiles"), j.get("jobbytes"))] > 1:
-            for k in ("jobfiles", "jobbytes", "jobrate", "jobrate_avg", "livestatus"):
+            for k in ("jobfiles", "jobbytes", "jobrate", "jobrate_avg", "livestatus", "jobfile"):
                 j.pop(k, None)
             j["jobfiles"] = j["jobbytes"] = 0
     for j in wait[:20]:
@@ -1254,6 +1284,7 @@ def demo(kind):
                 j["jobfiles"] += random.randint(10, 300)
                 j["jobrate"] = random.randint(30, 60) * 2**20
                 j["jobrate_avg"] = random.randint(40, 55) * 2**20
+                j["jobfile"] = f"/data/projects/{j['name'].split('-')[-1]}/run{random.randint(1, 99)}/results/part-{random.randint(0, 9999):05d}.parquet"
                 j["livestatus"] = (f"Files={j['jobfiles']:,} Bytes={j['jobbytes']:,} "
                                    f"AveBytes/sec={j['jobrate_avg']:,} LastBytes/sec={j['jobrate']:,}")
     if kind == "devices":
