@@ -21,7 +21,7 @@ def _srun(*a, **kw):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 APP_NAME = "BareosManager"
 
 CFG = {"demo": False, "bconsole": "bconsole", "token": None, "allow_restore": False, "allow_config": False, "allow_edit": False, "config_dir": "/etc/bareos/bareos-dir.d", "operator_token": None, "viewer_token": None, "dir_test": "bareos-dir -t"}
@@ -999,6 +999,29 @@ def job_history(name):
         if not j.get("endtime") and str(j.get("jobid")) in ENDT:
             j["endtime"] = ENDT[str(j.get("jobid"))]
     return lst
+
+
+DIRV = {"t": 0.0, "v": {}}
+
+
+def dir_version():
+    """Version of the Bareos director, taken from the bconsole login banner (cached for an hour)."""
+    if CFG["demo"]:
+        return {"dirversion": "25.1.3", "dirdate": "24 November 2026"}
+
+    d = DIRV
+    age = time.time() - d["t"]
+    if d["v"] and age < 3600 or not d["v"] and age < 60:
+        return d["v"]
+    with _LOCKS["dirver"]:
+        try:
+            p = _srun(shlex.split(CFG["bconsole"]), input="quit\n", capture_output=True, text=True, timeout=10)
+            m = re.search(r"bareos-dir Version:\s*(\S+)(?:\s*\(([^)]*)\))?", (p.stdout or "") + (p.stderr or ""))
+            d["v"] = {"dirversion": m.group(1), "dirdate": m.group(2) or ""} if m else {}
+        except Exception:
+            d["v"] = {}
+        d["t"] = time.time()
+    return d["v"]
 
 
 def job_range(days):
@@ -3089,7 +3112,7 @@ class H(BaseHTTPRequestHandler):
                     return self._send(500, {"error": str(e)})
             if kind == "info":
                 return self._send(200, {"demo": CFG["demo"], "time": time.strftime("%Y-%m-%d %H:%M:%S"),
-                                        "version": VERSION, "name": APP_NAME, "restore": CFG["demo"] or CFG["allow_restore"], "config": CFG["demo"] or CFG["allow_config"], "edit": edit_enabled(), "token": bool(CFG["token"]), "role": role,
+                                        "version": VERSION, **dir_version(), "name": APP_NAME, "restore": CFG["demo"] or CFG["allow_restore"], "config": CFG["demo"] or CFG["allow_config"], "edit": edit_enabled(), "token": bool(CFG["token"]), "role": role,
                                         "login": bool(CFG["token"] or CFG["operator_token"] or CFG["viewer_token"]),
                                         "notify": bool(CFG.get("notify_webhook") or CFG.get("notify_mail"))})
             try:
